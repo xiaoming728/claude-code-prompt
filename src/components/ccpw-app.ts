@@ -18,9 +18,19 @@ import { eccContent } from '../data/sections/ecc.js';
 import { gstackContent } from '../data/sections/gstack.js';
 import { cometContent } from '../data/sections/comet.js';
 import { planModeContent } from '../data/sections/plan-mode.js';
+import { mattpocockContent } from '../data/sections/mattpocock.js';
+import { rulesContent } from '../data/sections/rules.js';
+import { hooksContent } from '../data/sections/hooks.js';
+import { skillsTopContent } from '../data/sections/skills-top.js';
+import { frameworkGuideContent } from '../data/sections/framework-guide.js';
 
 const SECTION_DATA: Record<string, SectionContent> = {
   'plan-mode': planModeContent,
+  rules: rulesContent,
+  hooks: hooksContent,
+  'skills-top': skillsTopContent,
+  'framework-guide': frameworkGuideContent,
+  mattpocock: mattpocockContent,
   comet: cometContent,
   openspec: openspecContent,
   superpowers: superpowersContent,
@@ -54,8 +64,8 @@ class CCPWApp extends HTMLElement {
         <header class="ccpw-header">
           <button class="ccpw-sidebar-toggle" type="button" aria-label="打开导航" aria-expanded="false">☰</button>
           <div class="ccpw-title-group">
-            <h1>Claude Code 提示台</h1>
-            <p class="ccpw-subtitle">本项目由 Claude Fable 5 + Comet 开发</p>
+            <h1>AI 工程提示台</h1>
+            <p class="ccpw-subtitle">Prompt → Context → Harness → Loop → Graph · 全栈实战工作台</p>
           </div>
           <ccpw-theme-toggle></ccpw-theme-toggle>
         </header>

@@ -94,13 +94,17 @@ class CCPWSectionContent extends HTMLElement {
           margin-top: 6px;
         }
         .example-box {
-          display: flex; align-items: center; gap: 10px;
+          display: flex; align-items: flex-start; gap: 10px;
           margin-top: 12px; padding: 12px 16px;
           background: #0a0e14; color: #f0eee6; border-radius: 8px;
-          font-family: var(--ccpw-mono); font-size: 14px;
+          font-family: var(--ccpw-mono); font-size: 13.5px; line-height: 1.6;
           flex-wrap: wrap; min-width: 0;
+          border: 1px solid rgba(240, 238, 230, 0.08);
         }
-        .example-text { flex: 1; min-width: 0; overflow-wrap: break-word; word-break: break-word; }
+        .example-text {
+          flex: 1; min-width: 0;
+          white-space: pre-wrap; overflow-wrap: break-word; word-break: break-word;
+        }
         .example-text > span { min-width: 0; }
         .slot {
           background: rgba(132,204,22,0.15); color: #f0eee6; border: none;
@@ -130,9 +134,9 @@ class CCPWSectionContent extends HTMLElement {
       </div>
       <p class="intro">${escapeHtml(c.intro)}</p>
       ${c.principle ? `<div class="principle"><span class="principle-label">核心理念</span><span>${escapeHtml(c.principle)}</span></div>` : ''}
-      ${c.install.length ? `<div class="group-label">安装命令</div><div class="cmd-list">${c.install.map(cmd => this.renderCmd(cmd)).join('')}</div>` : ''}
-      ${c.skills.length ? `<div class="group-label">Skill 命令</div><div class="cmd-list">${c.skills.map(cmd => this.renderCmd(cmd)).join('')}</div>` : ''}
-      ${c.usage.length ? `<div class="group-label">使用命令</div><div class="cmd-list">${c.usage.map(cmd => this.renderCmd(cmd)).join('')}</div>` : ''}
+      ${c.install.length ? `<div class="group-label">${escapeHtml(c.groupLabels?.install ?? '安装命令')}</div><div class="cmd-list">${c.install.map(cmd => this.renderCmd(cmd)).join('')}</div>` : ''}
+      ${c.skills.length ? `<div class="group-label">${escapeHtml(c.groupLabels?.skills ?? 'Skill 命令')}</div><div class="cmd-list">${c.skills.map(cmd => this.renderCmd(cmd)).join('')}</div>` : ''}
+      ${c.usage.length ? `<div class="group-label">${escapeHtml(c.groupLabels?.usage ?? '使用命令')}</div><div class="cmd-list">${c.usage.map(cmd => this.renderCmd(cmd)).join('')}</div>` : ''}
     `;
     shadow.querySelectorAll<HTMLButtonElement>('.copy').forEach(btn => {
       btn.addEventListener('click', () => {

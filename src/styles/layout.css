@@ -85,8 +85,10 @@
   font-family: var(--ccpw-mono);
 }
 
-.ccpw-section-content {
+.ccpw-section-content,
+.ccpw-engineering-handbook {
   grid-column: 2;
+  min-width: 0;
 }
 
 .ccpw-backdrop {
@@ -146,7 +148,8 @@
 
   .ccpw-body { grid-template-columns: 1fr; }
   .ccpw-placeholder { grid-column: 1; }
-  .ccpw-section-content { grid-column: 1; }
+  .ccpw-section-content,
+  .ccpw-engineering-handbook { grid-column: 1; }
 
   .ccpw-backdrop.open {
     display: block;

@@ -5,7 +5,9 @@ export const cometContent: SectionContent = {
   label: 'Comet',
   repoUrl: 'https://github.com/rpamis/comet',
   intro:
-    'Comet 是一个把 OpenSpec 与 Superpowers 整合为统一五阶段工作流的自动化开发框架（发行形式为 npm 包 @rpamis/comet），定位是"双星工作流"：OpenSpec 负责需求与规格的生命周期管理（"做什么"），Superpowers 负责技术设计与实施方法论（"怎么做"）。它把开发过程拆分为开启、深度设计、计划与构建、验证与收尾、归档五个自动衔接的阶段，通过 .comet.yaml 状态文件和 guard 脚本校验阶段过渡是否合法，支持中断后按检查点恢复，避免长上下文场景下的状态遗忘或跳过前置阶段。项目以 slash 命令和配套 CLI 提供入口，支持 30 余种 AI 编码平台，并包含可将 Design→Build 阶段交接 token 消耗降低 25%-30% 的上下文压缩（beta）能力。',
+    'Comet（@rpamis/comet）是一套面向复杂工程需求的强状态机工作流框架，现支持 Native（Shape → Build → Verify → Archive）与 Classic（Open → Design → Build → Verify → Archive）双轨流程。它通过统一的 Hook Router 在非 Build 阶段硬性拦截代码写入，保证规格对齐、独立只读验收与断点可恢复，并内置 `comet task` 上下文按需投递与项目记忆（`comet knowledge` / `comet memory`）能力，避免长上下文漂移与跳过门禁。',
+  principle:
+    '一个需求只由一个 workflow/change 管理，非 Build 阶段由 Hook Router 确定性拦截普通实现写入；验收与实施严格隔离，发现问题必须先回到 Build 再改代码。',
   install: [
     {
       name: 'npm install -g @rpamis/comet',

@@ -86,6 +86,11 @@ export interface SectionContent {
   repoUrl: string;
   intro: string;
   principle?: string;
+  groupLabels?: {
+    install?: string;
+    skills?: string;
+    usage?: string;
+  };
   install: SectionCommand[];
   skills: SectionCommand[];
   usage: SectionCommand[];

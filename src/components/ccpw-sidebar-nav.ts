@@ -5,19 +5,29 @@ export interface NavGroup { label: string; items: NavItem[]; }
 
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Claude Code',
+    label: '核心提示与模式',
     items: [
-      { id: 'prompts', label: '提示词' },
-      { id: 'engineering-100', label: '五层工程提示词' },
-      { id: 'plan-mode', label: '规划模式' },
+      { id: 'prompts', label: '官方 52 提示词' },
+      { id: 'engineering-100', label: '五层工程 100 问' },
+      { id: 'plan-mode', label: '规划与自主模式' },
     ],
   },
   {
-    label: 'AI 编码最佳实践',
+    label: '工程实战配置',
     items: [
+      { id: 'rules', label: '精选 Rules (L2)' },
+      { id: 'hooks', label: '确定性 Hooks (L3)' },
+      { id: 'skills-top', label: '高频 Skills 精选' },
+    ],
+  },
+  {
+    label: '开源框架选型',
+    items: [
+      { id: 'framework-guide', label: '框架选型对比' },
+      { id: 'mattpocock', label: 'Matt Pocock Skills' },
       { id: 'comet', label: 'Comet' },
-      { id: 'openspec', label: 'OpenSpec' },
       { id: 'superpowers', label: 'Superpowers' },
+      { id: 'openspec', label: 'OpenSpec' },
       { id: 'ecc', label: 'ECC' },
       { id: 'gstack', label: 'gstack' },
     ],
@@ -35,31 +45,45 @@ class CCPWSidebarNav extends HTMLElement {
     const shadow = this.attachShadow({ mode: 'open' });
     shadow.innerHTML = `
       <style>
-        :host { display: block; }
-        nav { display: flex; flex-direction: column; gap: 20px; }
+        :host {
+          display: block;
+          position: sticky;
+          top: 24px;
+          max-height: calc(100vh - 48px);
+          overflow-y: auto;
+        }
+        nav { display: flex; flex-direction: column; gap: 20px; padding-right: 4px; }
         .group-label {
           padding: 0 12px;
-          margin-bottom: 4px;
+          margin-bottom: 5px;
           font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
           color: var(--ccpw-text-4); font-family: var(--ccpw-mono);
         }
-        .group-items { display: flex; flex-direction: column; gap: 4px; }
+        .group-items { display: flex; flex-direction: column; gap: 3px; }
         button {
+          position: relative;
           display: block; width: 100%; text-align: left;
-          padding: 8px 12px; border-radius: 8px;
-          color: var(--ccpw-text-2); font-size: 14.5px;
+          padding: 7px 12px; border-radius: 8px;
+          color: var(--ccpw-text-2); font-size: 14px;
           transition: background-color 150ms, color 150ms;
           background: none; border: none; cursor: pointer; font-family: inherit;
         }
-        button:hover { background: var(--ccpw-accent-bg); }
+        button:hover { background: var(--ccpw-accent-bg); color: var(--ccpw-text); }
         button.active {
           background: var(--ccpw-accent-bg);
           color: var(--ccpw-accent);
-          font-weight: 500;
+          font-weight: 600;
+        }
+        button.active::before {
+          content: '';
+          position: absolute;
+          left: 0; top: 6px; bottom: 6px; width: 3px;
+          border-radius: 2px;
+          background: var(--ccpw-accent);
         }
         @media (max-width: 640px) {
           :host {
-            position: fixed; left: 0; top: 0; height: 100%; width: 224px;
+            position: fixed; left: 0; top: 0; height: 100%; max-height: 100vh; width: 236px;
             padding: 20px 16px; background: var(--ccpw-bg);
             border-right: 1px solid var(--ccpw-border);
             transform: translateX(-100%);
