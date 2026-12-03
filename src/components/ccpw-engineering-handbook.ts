@@ -174,11 +174,14 @@ class CCPWEngineeringHandbook extends HTMLElement {
         .group-desc { margin: 6px 0 0; font-size: 13.5px; color: var(--ccpw-text-2); line-height: 1.6; }
         .cards { display: grid; gap: 12px; }
         .card {
-          border: 1px solid var(--ccpw-border-subtle);
-          border-radius: 12px; padding: 16px 18px;
+          border: 1px solid var(--ccpw-border);
+          border-radius: 12px; padding: 18px 20px;
           background: var(--ccpw-surface);
+          box-shadow: var(--ccpw-shadow-sm);
+          transition: border-color 180ms, box-shadow 180ms;
           min-width: 0;
         }
+        .card:hover { border-color: var(--ccpw-accent-border); box-shadow: var(--ccpw-shadow-md); }
         .card-top {
           display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
         }
@@ -188,11 +191,11 @@ class CCPWEngineeringHandbook extends HTMLElement {
         }
         .pill {
           font-size: 11.5px; padding: 2px 8px; border-radius: 999px;
-          background: var(--ccpw-bg); color: var(--ccpw-text-2);
+          background: var(--ccpw-surface-2); color: var(--ccpw-text-2);
           border: 1px solid var(--ccpw-border);
         }
         .pill-layer {
-          color: var(--ccpw-accent); background: var(--ccpw-accent-bg); border-color: transparent;
+          color: var(--ccpw-accent); background: var(--ccpw-accent-bg); border-color: var(--ccpw-accent-border);
           font-family: var(--ccpw-mono); font-weight: 600;
         }
         .pill-github {
@@ -200,28 +203,28 @@ class CCPWEngineeringHandbook extends HTMLElement {
         }
         .copy-btn {
           font: inherit; font-size: 12px; font-weight: 600;
-          padding: 5px 11px; border-radius: 6px;
-          background: var(--ccpw-accent); color: #0a0e14;
+          padding: 5px 12px; border-radius: 6px;
+          background: var(--ccpw-accent); color: var(--ccpw-accent-ink);
           border: none; cursor: pointer; white-space: nowrap; flex-shrink: 0;
           transition: filter 150ms;
         }
         .copy-btn:hover { filter: brightness(1.08); }
         .copy-btn.copied { filter: brightness(0.92); }
         .card-title {
-          margin: 10px 0 10px; font-size: 15.5px; font-weight: 600; color: var(--ccpw-text);
+          margin: 10px 0 10px; font-size: 15.8px; font-weight: 600; color: var(--ccpw-text);
           line-height: 1.45;
         }
         .prompt-box {
           display: flex; align-items: flex-start; gap: 10px;
-          padding: 12px 14px; border-radius: 8px;
-          background: #0a0e14; color: #f0eee6;
-          border: 1px solid rgba(240, 238, 230, 0.08);
+          padding: 13px 15px; border-radius: 9px;
+          background: var(--ccpw-code-bg); color: var(--ccpw-code-fg);
+          border: 1px solid var(--ccpw-code-border);
         }
-        .caret { color: var(--ccpw-accent); font-family: var(--ccpw-mono); flex-shrink: 0; line-height: 1.65; }
+        .caret { color: var(--ccpw-code-accent); font-family: var(--ccpw-mono); flex-shrink: 0; line-height: 1.65; }
         .prompt-text {
           margin: 0; white-space: pre-wrap; word-break: break-word;
           font-family: var(--ccpw-font-sans); font-size: 13.8px; line-height: 1.68;
-          color: #f0eee6; flex: 1; min-width: 0;
+          color: var(--ccpw-code-fg); flex: 1; min-width: 0;
         }
         .why {
           margin: 10px 0 0; font-size: 13.5px; color: var(--ccpw-text-2); line-height: 1.6;

@@ -60,19 +60,27 @@ class CCPWApp extends HTMLElement {
 
   connectedCallback() {
     this.innerHTML = `
-      <div class="ccpw-shell">
-        <header class="ccpw-header">
+      <header class="ccpw-topbar">
+        <div class="ccpw-topbar-inner">
           <button class="ccpw-sidebar-toggle" type="button" aria-label="打开导航" aria-expanded="false">☰</button>
-          <div class="ccpw-title-group">
-            <h1>AI 工程提示台</h1>
-            <p class="ccpw-subtitle">Prompt → Context → Harness → Loop → Graph · 全栈实战工作台</p>
+          <div class="ccpw-brand">
+            <span class="ccpw-logo" aria-hidden="true">❯</span>
+            <div class="ccpw-title-group">
+              <div class="ccpw-title-row">
+                <h1>AI 工程提示台</h1>
+                <span class="ccpw-version-pill">5-Layer Engineering</span>
+              </div>
+              <p class="ccpw-subtitle">Prompt → Context → Harness → Loop → Graph · 全栈实战工作台</p>
+            </div>
           </div>
           <ccpw-theme-toggle></ccpw-theme-toggle>
-        </header>
+        </div>
+      </header>
+      <div class="ccpw-shell">
         <div class="ccpw-body">
           <ccpw-sidebar-nav></ccpw-sidebar-nav>
           <div class="ccpw-content">
-            <p class="ccpw-source-note">提示词内容翻译整理自 Claude Code 官方文档 <a href="https://code.claude.com/docs/en/prompt-library" target="_blank" rel="noopener noreferrer">Prompt Library</a>，并针对中文语境做了本地化优化。</p>
+            <p class="ccpw-source-note">官方 52 条提示词整理自 Claude Code <a href="https://code.claude.com/docs/en/prompt-library" target="_blank" rel="noopener noreferrer">Prompt Library</a>，支持内联填槽、一键复制与本地持久化。</p>
             <ccpw-search></ccpw-search>
             <ccpw-tag-bar></ccpw-tag-bar>
             <main>
@@ -88,7 +96,7 @@ class CCPWApp extends HTMLElement {
           <div class="ccpw-placeholder" hidden></div>
         </div>
         <footer class="ccpw-global-footer">
-          <a href="https://www.xiaoming728.com" target="_blank" rel="noopener noreferrer">xiaoming728</a>
+          <a href="https://www.xiaoming728.com" target="_blank" rel="noopener noreferrer">xiaoming728</a> · AI Engineering Workbench
         </footer>
         <div class="ccpw-backdrop"></div>
       </div>

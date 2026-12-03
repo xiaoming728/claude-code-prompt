@@ -11,13 +11,15 @@ class CCPWSearch extends HTMLElement {
         :host { display: block; }
         .wrap {
           display: flex; align-items: center; gap: 10px;
-          padding: 12px 16px; border: 1px solid var(--ccpw-border);
-          border-radius: 12px; background: var(--ccpw-surface);
-          transition: border-color 200ms;
+          padding: 11px 15px; border: 1px solid var(--ccpw-border);
+          border-radius: 10px; background: var(--ccpw-surface);
+          box-shadow: var(--ccpw-shadow-sm);
+          transition: border-color 180ms, box-shadow 180ms;
         }
-        .wrap:hover { border-color: var(--ccpw-accent); background: var(--ccpw-accent-bg); }
+        .wrap:hover { border-color: var(--ccpw-accent-border); }
         .wrap:focus-within { border-color: var(--ccpw-accent); box-shadow: 0 0 0 3px var(--ccpw-accent-bg); }
-        input { flex: 1; border: none; outline: none; background: transparent; color: var(--ccpw-text); font-size: 16px; }
+        input { flex: 1; border: none; outline: none; background: transparent; color: var(--ccpw-text); font-size: 14.5px; }
+        input::placeholder { color: var(--ccpw-text-4); }
         svg { flex-shrink: 0; color: var(--ccpw-text-4); }
       </style>
       <label class="wrap">

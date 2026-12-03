@@ -48,27 +48,29 @@ class CCPWSidebarNav extends HTMLElement {
         :host {
           display: block;
           position: sticky;
-          top: 24px;
-          max-height: calc(100vh - 48px);
+          top: 84px;
+          max-height: calc(100vh - 104px);
           overflow-y: auto;
+          padding-right: 16px;
+          border-right: 1px solid var(--ccpw-border-subtle);
         }
-        nav { display: flex; flex-direction: column; gap: 20px; padding-right: 4px; }
+        nav { display: flex; flex-direction: column; gap: 22px; }
         .group-label {
-          padding: 0 12px;
-          margin-bottom: 5px;
-          font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+          padding: 0 10px;
+          margin-bottom: 6px;
+          font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
           color: var(--ccpw-text-4); font-family: var(--ccpw-mono);
         }
-        .group-items { display: flex; flex-direction: column; gap: 3px; }
+        .group-items { display: flex; flex-direction: column; gap: 2px; }
         button {
           position: relative;
           display: block; width: 100%; text-align: left;
-          padding: 7px 12px; border-radius: 8px;
-          color: var(--ccpw-text-2); font-size: 14px;
+          padding: 8px 12px; border-radius: 8px;
+          color: var(--ccpw-text-2); font-size: 13.8px;
           transition: background-color 150ms, color 150ms;
           background: none; border: none; cursor: pointer; font-family: inherit;
         }
-        button:hover { background: var(--ccpw-accent-bg); color: var(--ccpw-text); }
+        button:hover { background: var(--ccpw-surface-2); color: var(--ccpw-text); }
         button.active {
           background: var(--ccpw-accent-bg);
           color: var(--ccpw-accent);
@@ -77,14 +79,14 @@ class CCPWSidebarNav extends HTMLElement {
         button.active::before {
           content: '';
           position: absolute;
-          left: 0; top: 6px; bottom: 6px; width: 3px;
+          left: 0; top: 7px; bottom: 7px; width: 3px;
           border-radius: 2px;
           background: var(--ccpw-accent);
         }
-        @media (max-width: 640px) {
+        @media (max-width: 820px) {
           :host {
-            position: fixed; left: 0; top: 0; height: 100%; max-height: 100vh; width: 236px;
-            padding: 20px 16px; background: var(--ccpw-bg);
+            position: fixed; left: 0; top: 0; height: 100%; max-height: 100vh; width: 256px;
+            padding: 20px 16px; background: var(--ccpw-surface);
             border-right: 1px solid var(--ccpw-border);
             transform: translateX(-100%);
             transition: transform 200ms ease, visibility 200ms ease;

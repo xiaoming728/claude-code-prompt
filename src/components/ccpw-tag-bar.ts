@@ -11,20 +11,20 @@ class CCPWTagBar extends HTMLElement {
     shadow.innerHTML = `
       <style>
         :host { display: block; }
-        .bar { display: flex; flex-wrap: wrap; row-gap: 12px; column-gap: 8px; align-items: center; }
+        .bar { display: flex; flex-wrap: wrap; row-gap: 8px; column-gap: 6px; align-items: center; }
         button {
-          padding: 6px 12px; border: 1px solid var(--ccpw-border);
-          border-radius: 999px; background: var(--ccpw-bg);
-          color: var(--ccpw-text-2); font-size: 14px;
-          transition: all 200ms;
+          padding: 5px 11px; border: 1px solid var(--ccpw-border);
+          border-radius: 999px; background: var(--ccpw-surface);
+          color: var(--ccpw-text-2); font-size: 12.8px;
+          transition: all 160ms;
         }
-        button:hover { background: var(--ccpw-accent-bg); border-color: var(--ccpw-accent); }
-        button.on { background: var(--ccpw-accent); border-color: var(--ccpw-accent); color: #0a0e14; font-weight: 500; }
-        button.on:hover { filter: brightness(1.08); }
-        button.start { color: var(--ccpw-accent); }
-        button.start.on { color: #0a0e14; }
-        .sep { width: 1px; height: 22px; background: var(--ccpw-border); margin: 0 4px; }
-        .clear { color: var(--ccpw-text-4); font-size: 13px; }
+        button:hover { background: var(--ccpw-accent-bg); border-color: var(--ccpw-accent-border); color: var(--ccpw-accent); }
+        button.on { background: var(--ccpw-accent); border-color: var(--ccpw-accent); color: var(--ccpw-accent-ink); font-weight: 600; }
+        button.on:hover { filter: brightness(1.06); color: var(--ccpw-accent-ink); }
+        button.start { color: var(--ccpw-accent); border-color: var(--ccpw-accent-border); }
+        button.start.on { color: var(--ccpw-accent-ink); }
+        .sep { width: 1px; height: 18px; background: var(--ccpw-border); margin: 0 4px; }
+        .clear { color: var(--ccpw-text-3); font-size: 12.5px; border-style: dashed; }
       </style>
       <div class="bar" part="bar"></div>
     `;

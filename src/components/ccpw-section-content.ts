@@ -50,83 +50,91 @@ class CCPWSectionContent extends HTMLElement {
       <style>
         :host { display: block; }
         :host([hidden]) { display: none; }
-        .head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
-        h2 { font-size: 22px; font-weight: 600; color: var(--ccpw-text); }
+        .head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+        h2 { font-size: 24px; font-weight: 650; letter-spacing: -0.02em; color: var(--ccpw-text); margin: 0; }
         .repo-link {
-          font-size: 13px; color: var(--ccpw-text-4); font-family: var(--ccpw-mono);
-          transition: color 150ms;
+          font-size: 12.5px; color: var(--ccpw-text-3); font-family: var(--ccpw-mono);
+          padding: 2px 9px; border-radius: 999px;
+          background: var(--ccpw-surface); border: 1px solid var(--ccpw-border);
+          text-decoration: none; transition: color 150ms, border-color 150ms;
         }
-        .repo-link:hover { color: var(--ccpw-accent); }
+        .repo-link:hover { color: var(--ccpw-accent); border-color: var(--ccpw-accent-border); }
         .intro {
-          font-size: 15.5px; color: var(--ccpw-text-2); line-height: 1.7;
-          margin-bottom: 28px;
+          font-size: 15px; color: var(--ccpw-text-2); line-height: 1.72;
+          margin: 0 0 22px;
         }
         .principle {
           display: flex; align-items: baseline; gap: 10px;
-          margin: -8px 0 28px; padding: 14px 16px;
-          background: var(--ccpw-accent-bg); border-radius: 8px;
-          font-size: 14.5px; flex-wrap: wrap;
+          margin: -4px 0 26px; padding: 14px 16px;
+          background: var(--ccpw-accent-bg);
+          border: 1px solid var(--ccpw-accent-border);
+          border-radius: 10px;
+          font-size: 14px; color: var(--ccpw-text); line-height: 1.65; flex-wrap: wrap;
         }
         .principle-label {
           font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
-          color: var(--ccpw-accent); font-weight: 600; flex-shrink: 0;
+          color: var(--ccpw-accent); font-weight: 700; flex-shrink: 0;
           font-family: var(--ccpw-mono);
         }
         .group-label {
-          font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase;
-          color: var(--ccpw-text-4); margin: 28px 0 14px;
+          font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+          color: var(--ccpw-text-3); margin: 28px 0 12px;
           font-family: var(--ccpw-mono);
         }
         .group-label:first-of-type { margin-top: 0; }
-        .cmd-list { display: grid; gap: 14px; }
+        .cmd-list { display: grid; gap: 12px; }
         .cmd {
-          border: 1px solid var(--ccpw-border-subtle);
-          border-radius: 12px; padding: 18px 22px;
-          background: var(--ccpw-bg);
+          border: 1px solid var(--ccpw-border);
+          border-radius: 12px; padding: 18px 20px;
+          background: var(--ccpw-surface);
+          box-shadow: var(--ccpw-shadow-sm);
+          transition: border-color 180ms, box-shadow 180ms;
           min-width: 0; overflow-wrap: break-word; word-break: break-word;
         }
+        .cmd:hover { border-color: var(--ccpw-accent-border); box-shadow: var(--ccpw-shadow-md); }
         .cmd-name {
-          font-family: var(--ccpw-mono); font-size: 15px; font-weight: 600;
+          font-family: var(--ccpw-mono); font-size: 14.5px; font-weight: 650;
           color: var(--ccpw-accent);
         }
         .cmd-desc {
-          font-size: 14.5px; color: var(--ccpw-text-2); line-height: 1.6;
+          font-size: 14.2px; color: var(--ccpw-text-2); line-height: 1.65;
           margin-top: 6px;
         }
         .example-box {
           display: flex; align-items: flex-start; gap: 10px;
-          margin-top: 12px; padding: 12px 16px;
-          background: #0a0e14; color: #f0eee6; border-radius: 8px;
-          font-family: var(--ccpw-mono); font-size: 13.5px; line-height: 1.6;
+          margin-top: 12px; padding: 13px 16px;
+          background: var(--ccpw-code-bg); color: var(--ccpw-code-fg); border-radius: 9px;
+          font-family: var(--ccpw-mono); font-size: 13.5px; line-height: 1.62;
           flex-wrap: wrap; min-width: 0;
-          border: 1px solid rgba(240, 238, 230, 0.08);
+          border: 1px solid var(--ccpw-code-border);
         }
         .example-text {
           flex: 1; min-width: 0;
           white-space: pre-wrap; overflow-wrap: break-word; word-break: break-word;
         }
         .example-text > span { min-width: 0; }
+        .caret { color: var(--ccpw-code-accent); flex-shrink: 0; }
         .slot {
-          background: rgba(132,204,22,0.15); color: #f0eee6; border: none;
-          border-bottom: 1.5px dashed var(--ccpw-accent); border-radius: 4px 4px 0 0;
+          background: rgba(74,222,128,0.14); color: var(--ccpw-code-fg); border: none;
+          border-bottom: 1.5px dashed var(--ccpw-code-accent); border-radius: 4px 4px 0 0;
           padding: 2px 6px; margin: 0 1px; outline: none;
           min-width: 6ch; max-width: 100%; font-family: inherit; font-size: inherit;
           transition: background-color 150ms;
         }
-        .slot:hover { background: rgba(132,204,22,0.24); }
+        .slot:hover { background: rgba(74,222,128,0.22); }
         .copy {
-          font-size: 12.5px; padding: 6px 12px; border-radius: 6px;
-          background: var(--ccpw-accent); color: #0a0e14; border: none;
-          font-weight: 500; transition: filter 150ms; flex-shrink: 0;
+          font-size: 12px; padding: 5px 12px; border-radius: 6px;
+          background: var(--ccpw-accent); color: var(--ccpw-accent-ink); border: none;
+          font-weight: 600; transition: filter 150ms; flex-shrink: 0; cursor: pointer;
         }
         .copy:hover { filter: brightness(1.08); }
         .reset {
-          font-size: 12.5px; padding: 6px 12px; border-radius: 6px;
-          background: none; border: 1px solid rgba(240,238,230,0.25); color: #f0eee6;
-          font-weight: 500; margin-left: auto; flex-shrink: 0;
+          font-size: 12px; padding: 5px 11px; border-radius: 6px;
+          background: none; border: 1px solid rgba(240,244,248,0.22); color: var(--ccpw-code-fg);
+          font-weight: 500; margin-left: auto; flex-shrink: 0; cursor: pointer;
           transition: background-color 150ms, border-color 150ms;
         }
-        .reset:hover { background: var(--ccpw-accent-bg); border-color: var(--ccpw-accent); }
+        .reset:hover { background: rgba(255,255,255,0.08); border-color: var(--ccpw-code-accent); }
       </style>
       <div class="head">
         <h2>${escapeHtml(c.label)}</h2>

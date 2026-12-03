@@ -85,39 +85,42 @@ class CCPWPromptCard extends HTMLElement {
       <style>
         :host { display: block; min-width: 0; }
         .card {
-          border: 1px solid var(--ccpw-border-subtle);
+          border: 1px solid var(--ccpw-border);
           border-radius: 12px;
-          background: var(--ccpw-bg); overflow: hidden;
-          padding: 18px 22px; transition: border-color 200ms;
+          background: var(--ccpw-surface); overflow: hidden;
+          padding: 18px 20px;
+          box-shadow: var(--ccpw-shadow-sm);
+          transition: border-color 180ms, box-shadow 180ms;
           font-family: var(--ccpw-font-sans);
           min-width: 0; overflow-wrap: break-word; word-break: break-word;
         }
-        .card.open { border-color: var(--ccpw-border); background: var(--ccpw-surface); }
+        .card:hover { border-color: var(--ccpw-accent-border); box-shadow: var(--ccpw-shadow-md); }
+        .card.open { border-color: var(--ccpw-accent-border); box-shadow: var(--ccpw-shadow-md); }
         .head {
           display: flex; align-items: baseline; gap: 12px;
-          padding: 6px 8px; margin: -6px -8px;
+          padding: 4px 6px; margin: -4px -6px;
           border-radius: 8px; transition: background-color 150ms;
         }
         .head:hover { background: var(--ccpw-accent-bg); }
-        .title { flex: 1; font-size: 17.5px; font-weight: 500; color: var(--ccpw-text); cursor: pointer; transition: color 150ms; }
+        .title { flex: 1; font-size: 16.5px; font-weight: 600; color: var(--ccpw-text); cursor: pointer; transition: color 150ms; }
         .head:hover .title { color: var(--ccpw-accent); }
-        .chip { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: var(--ccpw-accent-bg); color: var(--ccpw-accent); font-family: var(--ccpw-mono); }
-        .preview { display: block; font-family: var(--ccpw-mono); font-size: 13.5px; color: var(--ccpw-text-3); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chip { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--ccpw-accent-bg); color: var(--ccpw-accent); border: 1px solid var(--ccpw-accent-border); font-family: var(--ccpw-mono); }
+        .preview { display: block; font-family: var(--ccpw-mono); font-size: 13px; color: var(--ccpw-text-3); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .body { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--ccpw-border-subtle); }
-        .label { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ccpw-text-4); margin: 12px 0 8px; font-family: var(--ccpw-mono); }
-        .prompt-box { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: #0a0e14; color: #f0eee6; border-radius: 8px; font-family: var(--ccpw-mono); font-size: 15px; flex-wrap: wrap; min-width: 0; }
+        .label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ccpw-text-4); margin: 12px 0 8px; font-family: var(--ccpw-mono); }
+        .prompt-box { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: var(--ccpw-code-bg); color: var(--ccpw-code-fg); border: 1px solid var(--ccpw-code-border); border-radius: 9px; font-family: var(--ccpw-mono); font-size: 14px; line-height: 1.6; flex-wrap: wrap; min-width: 0; }
         .prompt-box > span { min-width: 0; }
-        .caret { color: var(--ccpw-accent); flex-shrink: 0; }
-        .slot { background: rgba(132,204,22,0.15); color: #f0eee6; border: none; border-bottom: 1.5px dashed var(--ccpw-accent); border-radius: 4px 4px 0 0; padding: 2px 6px; margin: 0 1px; outline: none; min-width: 8ch; max-width: 100%; font-family: inherit; transition: background-color 150ms; }
-        .slot:hover { background: rgba(132,204,22,0.24); }
-        .copy { font-size: 12.5px; padding: 6px 12px; border-radius: 6px; background: var(--ccpw-accent); color: #0a0e14; border: none; font-weight: 500; transition: filter 150ms; }
+        .caret { color: var(--ccpw-code-accent); flex-shrink: 0; }
+        .slot { background: rgba(74,222,128,0.14); color: var(--ccpw-code-fg); border: none; border-bottom: 1.5px dashed var(--ccpw-code-accent); border-radius: 4px 4px 0 0; padding: 2px 6px; margin: 0 1px; outline: none; min-width: 8ch; max-width: 100%; font-family: inherit; transition: background-color 150ms; }
+        .slot:hover { background: rgba(74,222,128,0.22); }
+        .copy { font-size: 12.5px; padding: 6px 12px; border-radius: 6px; background: var(--ccpw-accent); color: var(--ccpw-accent-ink); border: none; font-weight: 600; transition: filter 150ms; }
         .copy:hover { filter: brightness(1.08); }
-        .reset { font-size: 12.5px; padding: 6px 12px; border-radius: 6px; background: none; border: 1px solid rgba(240,238,230,0.25); color: #f0eee6; font-weight: 500; margin-left: auto; transition: background-color 150ms, border-color 150ms; }
-        .reset:hover { background: var(--ccpw-accent-bg); border-color: var(--ccpw-accent); }
-        .teaches { font-size: 15.5px; color: var(--ccpw-text-2); line-height: 1.6; margin-top: 4px; }
-        .next { display: flex; align-items: baseline; gap: 10px; margin: 14px 0 0; padding: 10px 12px; background: var(--ccpw-accent-bg); border-radius: 8px; font-size: 14.5px; }
-        .next-label { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ccpw-accent); font-weight: 600; flex-shrink: 0; font-family: var(--ccpw-mono); }
-        .src { font-size: 13px; color: var(--ccpw-text-4); margin-top: 12px; }
+        .reset { font-size: 12.5px; padding: 6px 12px; border-radius: 6px; background: none; border: 1px solid rgba(240,244,248,0.22); color: var(--ccpw-code-fg); font-weight: 500; margin-left: auto; transition: background-color 150ms, border-color 150ms; }
+        .reset:hover { background: rgba(255,255,255,0.08); border-color: var(--ccpw-code-accent); }
+        .teaches { font-size: 14.5px; color: var(--ccpw-text-2); line-height: 1.65; margin-top: 4px; }
+        .next { display: flex; align-items: baseline; gap: 10px; margin: 14px 0 0; padding: 11px 14px; background: var(--ccpw-accent-bg); border: 1px solid var(--ccpw-accent-border); border-radius: 8px; font-size: 14px; color: var(--ccpw-text); }
+        .next-label { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ccpw-accent); font-weight: 700; flex-shrink: 0; font-family: var(--ccpw-mono); }
+        .src { font-size: 12.5px; color: var(--ccpw-text-4); margin-top: 12px; }
       </style>
       <div class="card ${this.open ? 'open' : ''} ccpw-card">
         <button type="button" class="head" style="all:unset; display:flex; align-items:baseline; gap:12px; cursor:pointer; width:100%;">
