@@ -104,24 +104,36 @@ class CCPWSectionContent extends HTMLElement {
           display: flex; align-items: flex-start; gap: 10px;
           margin-top: 12px; padding: 13px 16px;
           background: var(--ccpw-code-bg); color: var(--ccpw-code-fg); border-radius: 9px;
-          font-family: var(--ccpw-mono); font-size: 13.5px; line-height: 1.62;
-          flex-wrap: wrap; min-width: 0;
+          font-family: var(--ccpw-mono); font-size: 13.5px; line-height: 1.7;
+          min-width: 0;
           border: 1px solid var(--ccpw-code-border);
         }
         .example-text {
           flex: 1; min-width: 0;
-          white-space: pre-wrap; overflow-wrap: break-word; word-break: break-word;
+          white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+          outline: none;
         }
-        .example-text > span { min-width: 0; }
-        .caret { color: var(--ccpw-code-accent); flex-shrink: 0; }
+        .example-text[contenteditable]:focus {
+          box-shadow: inset 0 -1px 0 var(--ccpw-code-accent);
+        }
+        .example-actions {
+          display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto;
+        }
+        .caret { color: var(--ccpw-code-accent); flex-shrink: 0; line-height: 1.7; }
         .slot {
-          background: rgba(74,222,128,0.14); color: var(--ccpw-code-fg); border: none;
+          display: inline;
+          background: rgba(74,222,128,0.16); color: var(--ccpw-code-fg);
           border-bottom: 1.5px dashed var(--ccpw-code-accent); border-radius: 4px 4px 0 0;
-          padding: 2px 6px; margin: 0 1px; outline: none;
-          min-width: 6ch; max-width: 100%; font-family: inherit; font-size: inherit;
+          padding: 1px 6px; margin: 0 2px; outline: none;
+          font-family: inherit; font-size: inherit;
+          white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+          cursor: text;
+          -webkit-box-decoration-break: clone; box-decoration-break: clone;
           transition: background-color 150ms;
         }
-        .slot:hover { background: rgba(74,222,128,0.22); }
+        .slot:empty::before { content: attr(data-placeholder); opacity: 0.48; }
+        .slot:hover { background: rgba(74,222,128,0.24); }
+        .slot:focus { background: rgba(74,222,128,0.30); border-bottom-style: solid; }
         .copy {
           font-size: 12px; padding: 5px 12px; border-radius: 6px;
           background: var(--ccpw-accent); color: var(--ccpw-accent-ink); border: none;
@@ -150,28 +162,26 @@ class CCPWSectionContent extends HTMLElement {
       btn.addEventListener('click', () => {
         const box = btn.closest('.example-box') as HTMLElement;
         const name = btn.dataset.name!;
-        const template = btn.dataset.template!;
-        const values: Record<string, string> = {};
-        box.querySelectorAll<HTMLInputElement>('.slot').forEach(input => {
-          values[input.dataset.key!] = input.value;
-        });
-        const text = template.replace(/\{([\w-]+)\}/g, (_, k) => values[k] ?? `{${k}}`);
+        const codeEl = box.querySelector<HTMLElement>('.example-text')!;
+        const text = codeEl.innerText;
         this.copy(text, name);
       });
     });
     shadow.querySelectorAll<HTMLButtonElement>('.reset').forEach(btn => {
       btn.addEventListener('click', () => {
         const box = btn.closest('.example-box') as HTMLElement;
-        box.querySelectorAll<HTMLInputElement>('.slot').forEach(input => {
-          input.value = input.dataset.default ?? '';
-          input.size = Math.max(input.value.length, 6);
-        });
+        const slots = box.querySelectorAll<HTMLElement>('.slot');
+        if (slots.length > 0) {
+          slots.forEach(s => { s.textContent = s.dataset.default ?? ''; });
+        } else {
+          const codeEl = box.querySelector<HTMLElement>('.example-text');
+          if (codeEl) codeEl.textContent = codeEl.dataset.default ?? '';
+        }
       });
     });
-    shadow.querySelectorAll<HTMLInputElement>('.slot').forEach(input => {
-      // 输入框宽度跟着内容动态调整,避免长文本被固定宽度截断/隐藏
-      input.addEventListener('input', () => {
-        input.size = Math.max(input.value.length, 6);
+    shadow.querySelectorAll<HTMLElement>('.slot').forEach(slotEl => {
+      slotEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') e.preventDefault();
       });
     });
   }
@@ -184,10 +194,12 @@ class CCPWSectionContent extends HTMLElement {
         <div class="cmd-desc">${escapeHtml(cmd.description)}</div>
         ${cmd.example ? `
           <div class="example-box">
-            <span class="caret" style="color:var(--ccpw-accent);flex-shrink:0;">❯</span>
-            <code class="example-text">${this.renderExampleBody(cmd)}</code>
-            ${hasSlots ? `<button type="button" class="reset">重置</button>` : ''}
-            <button type="button" class="copy" data-name="${escapeHtml(cmd.name)}" data-template="${escapeHtml(cmd.example)}">${this.copiedName === cmd.name ? '已复制' : '复制'}</button>
+            <span class="caret">❯</span>
+            <code class="example-text" ${hasSlots ? '' : `contenteditable="plaintext-only" spellcheck="false" data-default="${escapeHtml(cmd.example)}"`}>${this.renderExampleBody(cmd)}</code>
+            <div class="example-actions">
+              <button type="button" class="reset">重置</button>
+              <button type="button" class="copy" data-name="${escapeHtml(cmd.name)}">${this.copiedName === cmd.name ? '已复制' : '复制'}</button>
+            </div>
           </div>
         ` : ''}
       </div>
@@ -198,11 +210,10 @@ class CCPWSectionContent extends HTMLElement {
     const tmpl = cmd.example!;
     return tmpl.split(/(\{[\w-]+\})/g).map(part => {
       const m = part.match(/^\{([\w-]+)\}$/);
-      if (!m) return `<span>${escapeHtml(part)}</span>`;
+      if (!m) return escapeHtml(part);
       const key = m[1]!;
       const val = cmd.slots?.[key] ?? '';
-      const size = Math.max(val.length, key.length, 6);
-      return `<input type="text" class="slot" data-key="${escapeHtml(key)}" data-default="${escapeHtml(val)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(key)}" size="${size}" />`;
+      return `<span class="slot" contenteditable="plaintext-only" role="textbox" spellcheck="false" data-key="${escapeHtml(key)}" data-default="${escapeHtml(val)}" data-placeholder="${escapeHtml(key)}">${escapeHtml(val)}</span>`;
     }).join('');
   }
 }

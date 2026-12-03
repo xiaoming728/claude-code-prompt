@@ -11,6 +11,7 @@ class CCPWEngineeringHandbook extends HTMLElement {
   private allExpanded = false;
   private copiedIndex: number | null = null;
   private copyTimer?: number;
+  private editedPrompts = new Map<number, string>();
 
   connectedCallback() {
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
@@ -201,6 +202,17 @@ class CCPWEngineeringHandbook extends HTMLElement {
         .pill-github {
           color: var(--ccpw-accent-2);
         }
+        .card-actions {
+          display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+        }
+        .reset-btn {
+          font: inherit; font-size: 12px; font-weight: 500;
+          padding: 4px 10px; border-radius: 6px;
+          background: transparent; color: var(--ccpw-text-3);
+          border: 1px solid var(--ccpw-border); cursor: pointer; white-space: nowrap;
+          transition: color 150ms, border-color 150ms, background-color 150ms;
+        }
+        .reset-btn:hover { color: var(--ccpw-accent); border-color: var(--ccpw-accent-border); background: var(--ccpw-accent-bg); }
         .copy-btn {
           font: inherit; font-size: 12px; font-weight: 600;
           padding: 5px 12px; border-radius: 6px;
@@ -220,12 +232,27 @@ class CCPWEngineeringHandbook extends HTMLElement {
           background: var(--ccpw-code-bg); color: var(--ccpw-code-fg);
           border: 1px solid var(--ccpw-code-border);
         }
-        .caret { color: var(--ccpw-code-accent); font-family: var(--ccpw-mono); flex-shrink: 0; line-height: 1.65; }
+        .caret { color: var(--ccpw-code-accent); font-family: var(--ccpw-mono); flex-shrink: 0; line-height: 1.72; }
         .prompt-text {
-          margin: 0; white-space: pre-wrap; word-break: break-word;
-          font-family: var(--ccpw-font-sans); font-size: 13.8px; line-height: 1.68;
+          margin: 0; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+          font-family: var(--ccpw-font-sans); font-size: 13.8px; line-height: 1.72;
           color: var(--ccpw-code-fg); flex: 1; min-width: 0;
+          outline: none;
         }
+        .prompt-text:focus { box-shadow: inset 0 -1px 0 var(--ccpw-code-accent); }
+        .slot {
+          display: inline;
+          background: rgba(74, 222, 128, 0.16); color: var(--ccpw-code-fg);
+          border-bottom: 1.5px dashed var(--ccpw-code-accent); border-radius: 4px 4px 0 0;
+          padding: 1px 6px; margin: 0 2px; outline: none;
+          white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+          cursor: text;
+          -webkit-box-decoration-break: clone; box-decoration-break: clone;
+          transition: background-color 150ms;
+        }
+        .slot:empty::before { content: attr(data-placeholder); opacity: 0.48; }
+        .slot:hover { background: rgba(74, 222, 128, 0.24); }
+        .slot:focus { background: rgba(74, 222, 128, 0.30); border-bottom-style: solid; }
         .why {
           margin: 10px 0 0; font-size: 13.5px; color: var(--ccpw-text-2); line-height: 1.6;
         }
@@ -405,12 +432,15 @@ class CCPWEngineeringHandbook extends HTMLElement {
                       <span class="pill">${escapeHtml(it.stage)}</span>
                       <span class="pill ${it.source === 'github' ? 'pill-github' : ''}">${escapeHtml(it.srcBadge)}</span>
                     </div>
-                    <button type="button" class="copy-btn ${this.copiedIndex === it.index ? 'copied' : ''}" data-index="${it.index}">${this.copiedIndex === it.index ? '已复制 ✓' : '复制提示词'}</button>
+                    <div class="card-actions">
+                      <button type="button" class="reset-btn" data-index="${it.index}">重置</button>
+                      <button type="button" class="copy-btn ${this.copiedIndex === it.index ? 'copied' : ''}" data-index="${it.index}">${this.copiedIndex === it.index ? '已复制 ✓' : '复制提示词'}</button>
+                    </div>
                   </div>
                   <h4 class="card-title">${escapeHtml(it.title)}</h4>
                   <div class="prompt-box">
                     <span class="caret">❯</span>
-                    <pre class="prompt-text">${escapeHtml(it.prompt)}</pre>
+                    <div class="prompt-text" contenteditable="plaintext-only" spellcheck="false" data-index="${it.index}">${this.renderEditablePrompt(it.index, it.prompt)}</div>
                   </div>
                   <p class="why"><strong>工程要点：</strong>${escapeHtml(it.why)}</p>
                   <details class="orig" ${this.allExpanded ? 'open' : ''}>
@@ -430,13 +460,43 @@ class CCPWEngineeringHandbook extends HTMLElement {
     listEl.innerHTML = groupsHtml;
 
     const itemByIndex = new Map(filtered.map(i => [i.index, i]));
-    listEl.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach(btn => {
+    listEl.querySelectorAll<HTMLElement>('.prompt-text').forEach(el => {
+      el.addEventListener('input', () => {
+        const idx = Number(el.dataset.index);
+        this.editedPrompts.set(idx, el.innerText);
+      });
+    });
+    listEl.querySelectorAll<HTMLButtonElement>('.reset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.index);
         const item = itemByIndex.get(idx);
-        if (item) this.copyPrompt(item.prompt, idx);
+        if (!item) return;
+        this.editedPrompts.delete(idx);
+        const card = btn.closest('.card');
+        const promptEl = card?.querySelector<HTMLElement>('.prompt-text');
+        if (promptEl) promptEl.innerHTML = this.renderEditablePrompt(idx, item.prompt);
       });
     });
+    listEl.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.index);
+        const card = btn.closest('.card');
+        const promptEl = card?.querySelector<HTMLElement>('.prompt-text');
+        const text = promptEl ? promptEl.innerText : (itemByIndex.get(idx)?.prompt ?? '');
+        if (text) this.copyPrompt(text, idx);
+      });
+    });
+  }
+
+  private renderEditablePrompt(index: number, raw: string): string {
+    const edited = this.editedPrompts.get(index);
+    if (edited !== undefined) return escapeHtml(edited);
+    return raw.split(/(\[[^\]\n]{1,40}\])/g).map(part => {
+      const m = part.match(/^\[([^\]\n]{1,40})\]$/);
+      if (!m) return escapeHtml(part);
+      const inner = m[1]!;
+      return `<span class="slot" data-placeholder="${escapeHtml(inner)}">${escapeHtml(inner)}</span>`;
+    }).join('');
   }
 }
 
