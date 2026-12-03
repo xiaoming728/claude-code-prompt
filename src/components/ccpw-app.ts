@@ -9,6 +9,7 @@ import './ccpw-prompt-list.js';
 import './ccpw-theme-toggle.js';
 import './ccpw-empty-state.js';
 import './ccpw-section-content.js';
+import './ccpw-engineering-handbook.js';
 import { findNavItem } from './ccpw-sidebar-nav.js';
 import type { SectionContent } from '../types.js';
 import { openspecContent } from '../data/sections/openspec.js';
@@ -73,6 +74,7 @@ class CCPWApp extends HTMLElement {
             </footer>
           </div>
           <ccpw-section-content class="ccpw-section-content" hidden></ccpw-section-content>
+          <ccpw-engineering-handbook class="ccpw-engineering-handbook" hidden></ccpw-engineering-handbook>
           <div class="ccpw-placeholder" hidden></div>
         </div>
         <footer class="ccpw-global-footer">
@@ -91,6 +93,7 @@ class CCPWApp extends HTMLElement {
     const backdrop = this.querySelector('.ccpw-backdrop') as HTMLElement;
     const content = this.querySelector('.ccpw-content') as HTMLElement;
     const sectionEl = this.querySelector('.ccpw-section-content') as HTMLElement & { data: SectionContent };
+    const handbookEl = this.querySelector('.ccpw-engineering-handbook') as HTMLElement & { ensureLoaded: () => Promise<void> };
     const placeholder = this.querySelector('.ccpw-placeholder') as HTMLElement;
 
     toggleBtn.addEventListener('click', () => {
@@ -105,12 +108,16 @@ class CCPWApp extends HTMLElement {
       backdrop.classList.toggle('open', s.sidebarOpen);
       toggleBtn.setAttribute('aria-expanded', String(s.sidebarOpen));
       const isPrompts = s.activeSection === 'prompts';
+      const isHandbook = s.activeSection === 'engineering-100';
       const sectionData = SECTION_DATA[s.activeSection];
       content.hidden = !isPrompts;
       sectionEl.hidden = !sectionData;
-      placeholder.hidden = isPrompts || !!sectionData;
+      handbookEl.hidden = !isHandbook;
+      placeholder.hidden = isPrompts || isHandbook || !!sectionData;
       if (sectionData) {
         sectionEl.data = sectionData;
+      } else if (isHandbook) {
+        handbookEl.ensureLoaded();
       } else if (!isPrompts) {
         const label = findNavItem(s.activeSection)?.label ?? s.activeSection;
         placeholder.textContent = `「${label}」板块建设中，敬请期待。`;

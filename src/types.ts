@@ -90,3 +90,33 @@ export interface SectionContent {
   skills: SectionCommand[];
   usage: SectionCommand[];
 }
+
+export type EngineeringLayerId = 'L1' | 'L2' | 'L3' | 'L4' | 'L5';
+
+export interface EngineeringLayer {
+  id: EngineeringLayerId;
+  code: string;
+  name: string;
+  zh: string;
+  desc: string;
+}
+
+export interface EngineeringPromptItem {
+  index: number;
+  layer: EngineeringLayerId;
+  stage: string;
+  source: 'x' | 'github';
+  srcBadge: string;
+  srcMeta: string;
+  srcUrl: string;
+  title: string;
+  prompt: string;
+  why: string;
+  original: string;
+}
+
+export interface EngineeringHandbookData {
+  updated: string;
+  layers: EngineeringLayer[];
+  items: EngineeringPromptItem[];
+}
