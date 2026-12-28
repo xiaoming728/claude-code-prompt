@@ -23,7 +23,18 @@ describe("R-002 原有内容一条不少", () => {
   it("板块齐全且网址不重复", () => {
     const slugs = PAGES.map((p) => p.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
-    expect([...slugs].sort()).toEqual(["comet", "ecc", "framework-guide", "gstack", "hooks", "layers", "mattpocock", "official", "openspec", "plan-mode", "rules", "skills-top", "superpowers", "thinking"]);
+    expect([...slugs].sort()).toEqual(["comet", "ecc", "framework-guide", "gstack", "harness", "hooks", "layers", "mattpocock", "official", "openspec", "plan-mode", "rules", "skills-top", "superpowers", "thinking"]);
+  });
+  it("L3 专题有七条可复制的实践，进阶链接指向对应条目", () => {
+    expect(FLOW.L3).toContain("harness");
+    const entries = page("harness").groups.flatMap(group => group.entries);
+    expect(entries).toHaveLength(7);
+    for (const entry of entries) expect(entry.code.length).toBeGreaterThan(0);
+    const layers = page("layers").groups.flatMap(group => group.entries);
+    for (const [id, target] of Object.entries({ p25: "examples", p53: "states", p62: "correction" })) {
+      expect(layers.find(entry => entry.id === id)?.related?.href).toBe(`/harness#${target}`);
+      expect(entries.map(entry => entry.id)).toContain(target);
+    }
   });
   it("官方 52 条，新手 5 条", () => {
     expect(count(page("official"))).toBe(52);

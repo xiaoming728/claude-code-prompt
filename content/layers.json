@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-28",
   "layers": [
     {
       "id": "L1",
@@ -839,9 +839,9 @@
       "srcBadge": "X · @bcherny · 首帖 50,211 赞",
       "srcMeta": "来源：X 原帖 @bcherny（该回复 3,254 赞 / 所属串文首帖 50,211 赞）",
       "srcUrl": "https://x.com/bcherny/status/2017742747067945390",
-      "title": "每次纠正错误后立刻反哺 CLAUDE.md（复利学习循环）",
-      "prompt": "你刚才犯了「[具体错误]」。请立刻把一条精炼、可执行的防呆规则追加到对应目录的 `CLAUDE.md` 中，确保未来所有会话都不会再犯同类错误。",
-      "why": "出自 Boris Cherny 5 万赞贴：把每一次人工纠偏都转化为永久复利，越用越顺手。",
+      "title": "纠错后，决定哪些经验值得写进 CLAUDE.md",
+      "prompt": "针对[具体错误]，先找出根因。优先用接口或类型消除错误写法，或用自动检查防止复发。用反例验证效果。只有仍需人工判断时，才在对应目录的 `CLAUDE.md` 中合并或补充一条规则，注明适用范围和例外。",
+      "why": "Boris Cherny 建议每次纠错后更新 CLAUDE.md，并持续精简。本站结合 Lauren Tan 的演讲改写了提示词，增加了先判断能否自动检查的步骤。",
       "original": "3. Invest in your http://CLAUDE.md. After every correction, end with: \"Update your http://CLAUDE.md so you don't make that mistake again.\" Claude is eerily good at writing rules for itself.\n\nRuthlessly edit your http://CLAUDE.md over time. Keep iterating until Claude's mistake rate measurably drops.\n\nOne engineer tells Claude to maintain a notes directory for every task/project, updated after every PR. They then point http://CLAUDE.md at it."
     },
     {

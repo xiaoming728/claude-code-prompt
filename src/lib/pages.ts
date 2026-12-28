@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
+import { harness } from "../data/harness";
 import { cometContent } from "../data/sections/comet";
 import { eccContent } from "../data/sections/ecc";
 import { frameworkGuideContent } from "../data/sections/framework-guide";
@@ -18,6 +19,7 @@ import { braces, brackets, type Part } from "./template";
 
 export interface Link { text: string; href: string }
 export interface Entry {
+  related?: Link;
   id: string; title: string; code: Part[]; tags: string[];
   before?: string; note?: string; next?: string; badges?: string[]; start?: number; link?: Link; quote?: string;
 }
@@ -71,11 +73,15 @@ function official(): Page {
 }
 
 function layers(): Page {
+  const related: Record<number, string> = {
+    25: "examples", 53: "states", 62: "correction",
+  };
   const stages = [...new Set(handbook.items.map((i) => i.stage))];
   return {
     slug: "layers", nav: "五层工程", heading: ["五层工程，", "一百条。"],
     summary: "从单条指令到多代理编排，每层 20 条，附 X 原帖和 GitHub 仓库出处。",
     intro: "按 Prompt、Context、Harness、Loop、Graph 分五层，每层 20 条，附原文摘录和出处。点高亮的部分可以直接改，改完再复制。",
+    link: { text: "L3 专题 · 让错误写法无法出现", href: "/harness" },
     filters: [
       { label: "层级", options: LAYERS.map((l) => ({ value: l.id, text: `${l.id} ${l.zh}` })) },
       { label: "全部环节", options: stages.map((s) => ({ value: s, text: s })) },
@@ -86,9 +92,16 @@ function layers(): Page {
       entries: handbook.items.filter((i) => i.layer === l.id).map((i) => ({
         id: `p${i.index}`, title: i.title, code: brackets(i.prompt), note: i.why, tags: [i.layer, i.stage, i.source],
         badges: [`#${i.index}`, i.stage, i.srcBadge], quote: i.original, link: { text: i.srcMeta, href: i.srcUrl },
+        related: practiceLink(related[i.index]),
       })),
     })),
   };
+}
+
+function practiceLink(id?: string): Link | undefined {
+  if (!id) return;
+  const practice = harness.groups[0]!.entries.find(entry => entry.id === id)!;
+  return { text: `进阶实践 · ${practice.title}`, href: `/harness#${id}` };
 }
 
 function thinking(): Page {
@@ -130,6 +143,7 @@ export const SHELVES: { title: string; pages: Page[] }[] = [
       section(planModeContent, ["先规划，", "再放手。"], "Plan Mode、/goal、/loop 和 /batch 各自该在什么时候用。"),
       section(rulesContent, ["少写几条，", "条条管用。"], "可以直接放进 CLAUDE.md 或 AGENTS.md 的规则。"),
       section(hooksContent, ["让脚本", "守红线。"], "在工具调用前后运行的脚本，拦住危险命令和低级失误。"),
+      harness,
       section(skillsTopContent, ["用熟十个，", "就够了。"], "十个高频工程 Skill，另附安装和定期清理的方法。"),
     ],
   },
@@ -158,7 +172,7 @@ export const BLOG = "https://xiaoming728.com";
 export const FLOW: Record<string, string[]> = {
   L1: ["official", "thinking"],
   L2: ["rules", "openspec"],
-  L3: ["hooks", "skills-top", "ecc"],
+  L3: ["harness", "hooks", "skills-top", "ecc"],
   L4: ["plan-mode", "superpowers"],
   L5: ["comet", "gstack"],
 };

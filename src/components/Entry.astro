@@ -18,9 +18,10 @@ const parts = JSON.stringify(e.code);
   </div>
   {e.before && <p class="before" set:html={inline(e.before)} />}
   {e.code.length > 0 && <pre><code contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label={`${e.title}，可编辑`} spellcheck="false">{e.code.map((p) => (typeof p === "string" ? p : <mark>{p.value}</mark>))}</code></pre>}
-  {!brief && (e.note || e.next || e.link || e.quote || e.badges?.length) && (
+  {!brief && (e.note || e.next || e.link || e.quote || e.related || e.badges?.length) && (
     <div class="notes">
       {e.note && <p set:html={inline(e.note)} />}
+      {e.related && <a href={e.related.href}>{e.related.text}</a>}
       {e.next && <p><strong>下一步</strong> <Fragment set:html={inline(e.next)} /></p>}
       {(e.link || e.badges?.length) && (
         <p class="meta">

@@ -64,8 +64,9 @@ export const rulesContent: SectionContent = {
   usage: [
     {
       name: '纠正即设防（Compounding Rule 更新）',
-      description: '每次纠正 Agent 犯错后，顺手让它把防呆规则沉淀进对应目录的 CLAUDE.md，并定期清理冗余条目。',
-      example: '你刚才犯了「{mistake}」，请把一条精炼、可执行的防呆约束追加到 {file}，不超过 3 行。',
+      description: '能自动检查的错误交给工具。只有需要判断的例外才写进规则。',
+      example: `针对「{mistake}」，找出根因，优先通过接口或类型排除错误写法，其次用自动检查拦截。用错误示例和合法例外验证效果。
+复用前先核实范例是否仍被推荐，别照搬临时补丁。只有必须人工判断时才更新 {file}，写清适用范围，不把局部纠正扩大成全局禁令。`,
       slots: { mistake: '修改接口未同步更新前端类型', file: 'CLAUDE.md' },
     },
   ],
