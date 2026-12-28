@@ -152,6 +152,7 @@ export const count = (p: Page) => p.groups.reduce((n, g) => n + g.entries.length
 export const TOTAL = PAGES.flatMap((p) => p.groups.flatMap((g) => g.entries)).filter((e) => e.code.length).length;
 
 export const REPO = "https://github.com/xiaoming728/claude-code-prompt";
+export const BLOG = "https://xiaoming728.com";
 
 /** 首页五层台阶：每一层对应哪些板块。 */
 export const FLOW: Record<string, string[]> = {
