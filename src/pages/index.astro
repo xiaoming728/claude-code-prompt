@@ -1,0 +1,77 @@
+---
+import EntryCard from "../components/Entry.astro";
+import Layout from "../components/Layout.astro";
+import Star from "../components/Star.astro";
+import { count, FLOW, LAYERS, PAGES, REPO, SHELVES, TOTAL } from "../lib/pages";
+
+const page = (slug: string) => PAGES.find((p) => p.slug === slug)!;
+const samples = [
+  ["做决定", "thinking", "premortem"],
+  ["读代码", "official", "explain-unfamiliar-code"],
+  ["定方案", "thinking", "compare-designs"],
+  ["修 bug", "thinking", "root-cause"],
+  ["验收", "thinking", "proof-of-done"],
+].map(([label, slug, id]) => {
+  const entry = page(slug!).groups.flatMap((g) => g.entries).find((e) => e.id === id);
+  if (!entry) throw new Error(`首页示例 ${slug}/${id} 不存在`);
+  return { label: label!, slug: slug!, entry };
+});
+const [prompts, ...rest] = SHELVES;
+---
+<Layout title="prompt：能直接复制的 AI 编码提示词" description={`${TOTAL} 条中文提示词、规则和配置，改掉高亮的部分就能用。适用于 Claude Code、Codex 和 Cursor。`}>
+  <section class="wrap hero" data-req="R-001">
+    <div class="intro">
+      <h1><span>好提示词，</span> <span>拿来就用。</span></h1>
+      <div>
+        <p><strong>{TOTAL} 条</strong>提示词、规则和配置，用于 Claude Code、Codex 和 Cursor。改过的内容只存在你的浏览器里。</p>
+        <div class="actions">
+          <a class="btn main" href="#all">浏览全部</a>
+          <a class="btn" href={REPO}><Star />在 GitHub 点 star</a>
+        </div>
+      </div>
+    </div>
+    <div class="try">
+      <fieldset>
+        <legend>选一个场景</legend>
+        {samples.map((s, i) => <label><input type="radio" name="sample" checked={i === 0} /><span>{s.label}</span></label>)}
+      </fieldset>
+      <ul>{samples.map((s) => <EntryCard entry={s.entry} page={s.slug} brief />)}</ul>
+      <p class="hint">蓝色部分换成你自己的内容，再点复制。</p>
+    </div>
+  </section>
+
+  <section class="wrap layers" id="layers">
+    <h2>从一句话，到一群代理</h2>
+    <ol>
+      {LAYERS.map((l, i) => (
+        <li style={`--i: ${i}`}>
+          <a class="step" href={`/layers?t=${l.id}`}><b>{l.id}</b><span><strong>{l.zh}</strong>{l.desc}</span></a>
+          <p>{FLOW[l.id]!.map((slug) => <a href={`/${slug}`}>{page(slug).nav}</a>)}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap deck" id="all">
+    <h2>{PAGES.length} 个板块</h2>
+    <ul class="big">{prompts!.pages.map((p) => <li><a href={`/${p.slug}`}><b>{count(p)}</b><strong>{p.nav}</strong><span>{p.summary}</span></a></li>)}</ul>
+    <div class="lists">
+      {rest.map((s) => (
+        <div>
+          <h3>{s.title}</h3>
+          <ul>{s.pages.map((p) => <li><a href={`/${p.slug}`}><strong>{p.nav}</strong><span>{p.summary}</span><small>{count(p)}</small></a></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap thanks">
+    <h2>用得上，就点个 star。</h2>
+    <p>内容和代码都在 GitHub 上。发现写错的，或有好用的提示词，欢迎提 issue。</p>
+    <a class="btn main" href={REPO}><Star />在 GitHub 点 star</a>
+  </section>
+</Layout>
+<script>
+  import { editable } from "../lib/library";
+  for (const li of document.querySelectorAll<HTMLElement>(".try .entry")) editable(li);
+</script>

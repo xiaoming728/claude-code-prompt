@@ -1,0 +1,56 @@
+---
+import EntryCard from "../components/Entry.astro";
+import Layout from "../components/Layout.astro";
+import { inline } from "../lib/inline";
+import { count, PAGES, type Filter, type Page } from "../lib/pages";
+
+export const getStaticPaths = () => PAGES.map((page) => ({ params: { page: page.slug }, props: { page } }));
+const { page } = Astro.props as { page: Page };
+const total = count(page);
+const [chips, ...selects] = page.filters as [Filter, ...Filter[]];
+const quotes = page.groups.some((g) => g.entries.some((e) => e.quote));
+const at = PAGES.indexOf(page);
+const next = PAGES[(at + 1) % PAGES.length]!;
+---
+<Layout title={`${page.nav} · prompt`} description={page.summary}>
+  <div class="wrap top">
+    <h1>{page.heading.map((l) => <><span>{l}</span>{" "}</>)}</h1>
+    <p class="lead" set:html={inline(page.intro)} />
+    {page.principle && <p class="lead rule" set:html={inline(page.principle)} />}
+    {page.link && <a class="more" href={page.link.href}>{page.link.text}</a>}
+  </div>
+
+  <form class="bar-tools" role="search" data-req="R-002">
+    <div class="wrap">
+      <div class="row">
+        <input type="search" name="q" placeholder="搜索标题、提示词或出处" aria-label="搜索" autocomplete="off" />
+        {selects.map((f) => <select aria-label={f.label} data-filter><option value="">{f.label}</option>{f.options.map((o) => <option value={o.value}>{o.text}</option>)}</select>)}
+        <div class="bulk">
+          {quotes && <button type="button" data-expand>展开全部原文</button>}
+          <button type="button" data-reset-all hidden>全部重置</button>
+        </div>
+        <output aria-live="polite">{total} 条</output>
+      </div>
+      <fieldset data-filter>
+        <legend>{chips.label}</legend>
+        <label><input type="radio" name="chip" value="" checked /><span>全部</span></label>
+        {chips.options.map((o) => <label><input type="radio" name="chip" value={o.value} /><span>{o.text}</span></label>)}
+      </fieldset>
+    </div>
+  </form>
+
+  <div class="wrap library">
+    {page.groups.map((g) => (
+      <section class="shelf">
+        <div class="side"><h2>{g.title}</h2>{g.desc && <p>{g.desc}</p>}</div>
+        <ul>{g.entries.map((e) => <EntryCard entry={e} page={page.slug} />)}</ul>
+      </section>
+    ))}
+    <div class="empty" hidden><p>没有符合条件的提示词。</p><button type="button" data-clear>清空条件</button></div>
+    <a class="onward" href={`/${next.slug}`}><small>下一个板块</small>{next.nav}</a>
+  </div>
+</Layout>
+<script>
+  import { start } from "../lib/library";
+  start();
+</script>

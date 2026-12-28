@@ -1,32 +1,31 @@
 {
-  "name": "claude-prompt-workbench-zh",
-  "version": "0.1.0",
-  "description": "中文版 Claude Code 提示词工作台",
+  "name": "prompt-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "可直接复制的中文 AI 编码提示词与配置",
   "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
-    "dev": "vite",
-    "build:content": "tsx scripts/build-content.ts",
-    "build": "npm run build:content && vite build",
-    "preview": "vite preview",
+    "dev": "astro dev",
+    "check": "astro check",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "e2e": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "build": "astro build",
+    "verify": "npm run check && npm test && npm run build",
+    "preview": "wrangler dev",
+    "deploy": "astro build && wrangler deploy"
   },
   "dependencies": {
-    "unified": "^11.0.5",
-    "remark-parse": "^11.0.0",
-    "remark-frontmatter": "^5.0.0",
-    "remark-gfm": "^4.0.0",
-    "gray-matter": "^4.0.3",
+    "@fontsource-variable/inter": "^5.3.2",
+    "astro": "^7.5.3",
     "yaml": "^2.5.0"
   },
   "devDependencies": {
-    "vite": "^5.4.10",
-    "typescript": "^5.6.3",
-    "tsx": "^4.19.2",
-    "vitest": "^2.1.4",
-    "@playwright/test": "^1.48.2",
-    "@types/node": "^22.8.6"
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.8.6",
+    "typescript": "^6.0.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }
