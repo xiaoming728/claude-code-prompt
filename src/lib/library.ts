@@ -3,7 +3,7 @@ import { type Part, plain, recover } from "./template";
 
 const PREFIX = "prompt:v1:";
 // 隐私模式或禁用存储时读写会抛错：编辑和复制照常可用，只是不保存。
-const stored = (key: string) => { try { return localStorage.getItem(PREFIX + key); } catch { return null; } };
+const stored = (key: string) => { try { return localStorage.getItem(PREFIX + key); } catch { return undefined; } };
 const store = (key: string, text: string | null) => {
   try { text === null ? localStorage.removeItem(PREFIX + key) : localStorage.setItem(PREFIX + key, text); } catch {}
 };
@@ -33,19 +33,29 @@ export function editable(li: HTMLElement) {
     reset.hidden = text === original;
   };
 
-  const saved = stored(key);
-  if (saved !== null) show(saved);
+  const edited = () => code.dispatchEvent(new Event("edited", { bubbles: true }));
+  // 同一条提示词会出现在首页、板块页和别的标签页。存储里的内容变了就跟着更新，否则接着编辑会用旧内容盖掉新改动。
+  const sync = () => {
+    const saved = stored(key);
+    if (saved === undefined || (saved ?? original) === current()) return;
+    show(saved ?? original);
+    edited();
+  };
+  sync();
+  // 按后退回来时，浏览器直接恢复旧页面，不会重新加载，也收不到 storage 事件。
+  addEventListener("pageshow", (e) => { if (e.persisted) sync(); });
+  addEventListener("storage", (e) => { if (e.key === null || e.key === PREFIX + key) sync(); });
 
   code.addEventListener("input", () => {
     const text = current();
     store(key, text === original ? null : text);
     reset.hidden = text === original;
-    code.dispatchEvent(new Event("edited", { bubbles: true }));
+    edited();
   });
   reset.addEventListener("click", () => {
     store(key, null);
     show(original);
-    code.dispatchEvent(new Event("edited", { bubbles: true }));
+    edited();
     copy.focus();
   });
 
