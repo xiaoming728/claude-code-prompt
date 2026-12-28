@@ -2,8 +2,8 @@
 import { inline } from "../lib/inline";
 import type { Entry } from "../lib/pages";
 
-interface Props { entry: Entry; page: string }
-const { entry: e, page } = Astro.props;
+interface Props { entry: Entry; page: string; brief?: boolean }
+const { entry: e, page, brief = false } = Astro.props;
 const parts = JSON.stringify(e.code);
 ---
 <li class="entry" id={e.id.includes(" ") || e.id.includes("/") ? undefined : e.id} data-key={`${page}:${e.id}`} data-tags={JSON.stringify(e.tags)} data-start={e.start} data-parts={parts}>
@@ -18,7 +18,7 @@ const parts = JSON.stringify(e.code);
   </div>
   {e.before && <p class="before" set:html={inline(e.before)} />}
   {e.code.length > 0 && <pre><code contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label={`${e.title}，可编辑`} spellcheck="false">{e.code.map((p) => (typeof p === "string" ? p : <mark>{p.value}</mark>))}</code></pre>}
-  {(e.note || e.next || e.link || e.quote || e.badges?.length) && (
+  {!brief && (e.note || e.next || e.link || e.quote || e.badges?.length) && (
     <div class="notes">
       {e.note && <p set:html={inline(e.note)} />}
       {e.next && <p><strong>下一步</strong> <Fragment set:html={inline(e.next)} /></p>}

@@ -1,4 +1,4 @@
-import { burst } from "./motion.js";
+import { burst } from "./burst";
 import { type Part, plain, recover } from "./template";
 
 const PREFIX = "prompt:v1:";
@@ -8,7 +8,7 @@ const store = (key: string, text: string | null) => {
   try { text === null ? localStorage.removeItem(PREFIX + key) : localStorage.setItem(PREFIX + key, text); } catch {}
 };
 
-function editable(li: HTMLElement) {
+export function editable(li: HTMLElement) {
   const code = li.querySelector<HTMLElement>("pre code");
   if (!code) return;
   const key = li.dataset.key!;

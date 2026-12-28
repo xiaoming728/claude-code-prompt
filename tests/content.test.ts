@@ -45,7 +45,7 @@ describe("R-002 原有内容一条不少", () => {
       expect(p.groups.some((g) => g.entries.some((e) => e.tags.includes(o.value))), `${p.slug} ${o.value}`).toBe(true);
     }
   });
-  it("首页联动图的每一层都指向存在的板块", () => {
+  it("首页五层台阶的每一层都指向存在的板块", () => {
     expect(Object.keys(FLOW)).toEqual(LAYERS.map((l) => l.id));
     for (const slug of Object.values(FLOW).flat()) expect(page(slug), slug).toBeDefined();
   });

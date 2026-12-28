@@ -28,7 +28,7 @@ npm run verify    # 类型检查、测试、构建
 npm run preview   # 用 Wrangler 预览构建结果，和线上行为一致
 ```
 
-站点用 Astro 生成纯静态页面，视觉和动效取自 [mstack](https://github.com/xiaoming728/mstack) 的站点。
+站点用 Astro 生成纯静态页面，配色和字体风格取自 [mstack](https://github.com/xiaoming728/mstack) 的站点。
 
 ## 发布
 

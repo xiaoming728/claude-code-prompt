@@ -151,7 +151,9 @@ export const count = (p: Page) => p.groups.reduce((n, g) => n + g.entries.length
 /** 能直接复制的条数；只有说明、没有示例的条目不算。 */
 export const TOTAL = PAGES.flatMap((p) => p.groups.flatMap((g) => g.entries)).filter((e) => e.code.length).length;
 
-/** 首页联动图：每一层对应哪些板块。 */
+export const REPO = "https://github.com/xiaoming728/claude-code-prompt";
+
+/** 首页五层台阶：每一层对应哪些板块。 */
 export const FLOW: Record<string, string[]> = {
   L1: ["official", "thinking"],
   L2: ["rules", "openspec"],

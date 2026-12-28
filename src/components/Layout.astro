@@ -1,11 +1,11 @@
 ---
 import "@fontsource-variable/inter";
 import "../styles/site.css";
-import { count, SHELVES } from "../lib/pages";
+import Star from "./Star.astro";
+import { count, REPO, SHELVES } from "../lib/pages";
 
 interface Props { title: string; description: string; missing?: boolean }
 const { title, description, missing = false } = Astro.props;
-const REPO = "https://github.com/xiaoming728/claude-code-prompt";
 const path = Astro.url.pathname.replace(/\.html$/, "").replace(/(.)\/$/, "$1");
 const here = path === "/index" ? "/" : path;
 const url = (p: string) => new URL(p, Astro.site).href;
@@ -50,7 +50,7 @@ const current = (p: string) => (here === p ? "page" : undefined);
             </div>
           </details>
           <a class="wide" href="https://mstack.xiaoming728.com/zh-cn">mstack</a>
-          <a href={REPO}>GitHub</a>
+          <a href={REPO} aria-label="在 GitHub 点 star"><Star />Star</a>
         </nav>
       </div>
     </header>
