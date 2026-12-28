@@ -1,0 +1,72 @@
+---
+import "@fontsource-variable/inter";
+import "../styles/site.css";
+import { count, SHELVES } from "../lib/pages";
+
+interface Props { title: string; description: string; missing?: boolean }
+const { title, description, missing = false } = Astro.props;
+const REPO = "https://github.com/xiaoming728/claude-code-prompt";
+const path = Astro.url.pathname.replace(/\.html$/, "").replace(/(.)\/$/, "$1");
+const here = path === "/index" ? "/" : path;
+const url = (p: string) => new URL(p, Astro.site).href;
+const current = (p: string) => (here === p ? "page" : undefined);
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url(here)} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="prompt" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url(here)} />
+    <meta property="og:image" content={url("/og.png")} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到正文</a>
+    <header class="nav">
+      <div class="wrap">
+        <a class="brand" href="/"><b>p</b>rompt</a>
+        <nav aria-label="主导航">
+          {SHELVES[0]!.pages.map((p) => <a class="wide" href={`/${p.slug}`} aria-current={current(`/${p.slug}`)}>{p.nav}</a>)}
+          <details class="lang">
+            <summary>全部板块</summary>
+            <div class="menu">
+              {SHELVES.map((s) => (
+                <section>
+                  <h2>{s.title}</h2>
+                  <ul>{s.pages.map((p) => <li><a href={`/${p.slug}`} aria-current={current(`/${p.slug}`)}>{p.nav}<small>{count(p)}</small></a></li>)}</ul>
+                </section>
+              ))}
+            </div>
+          </details>
+          <a class="wide" href="https://mstack.xiaoming728.com/zh-cn">mstack</a>
+          <a href={REPO}>GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main"><slot /></main>
+
+    <footer><div class="wrap"><span>prompt · xiaoming728 制作</span><nav aria-label="页脚"><a href="https://xiaoming728.com">博客</a><a href="https://mstack.xiaoming728.com/zh-cn">mstack</a><a href={REPO}>GitHub</a></nav></div></footer>
+
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>(".lang")!;
+      document.addEventListener("click", (e) => { if (!menu.contains(e.target as Node)) menu.open = false; });
+      menu.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        menu.open = false;
+        menu.querySelector("summary")!.focus();
+      });
+    </script>
+  </body>
+</html>

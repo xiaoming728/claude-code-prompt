@@ -1,0 +1,72 @@
+---
+import Layout from "../components/Layout.astro";
+import { count, FLOW, LAYERS, PAGES, SHELVES, TOTAL } from "../lib/pages";
+
+const page = (slug: string) => PAGES.find((p) => p.slug === slug)!;
+const ideas = [["先定标准，", "再动手。"], ["改完", "要跑，", "再交。"], ["修根因，", "不补症状。"], ["你来", "拍板。"]];
+const agents = ["claude", "openai", "cursor"];
+const uses = [
+  ["改高亮的部分", "每条提示词都能直接在页面上改。高亮的是该换成你自己内容的地方，其余文字也能改。"],
+  ["复制，粘贴", "点一次复制，得到的就是你改过的版本，贴进 Claude Code、Codex 或 Cursor。"],
+  ["改动留在本机", "刷新或下次再来，改过的内容还在。只存在你的浏览器里，不会上传。想回到原文就点重置。"],
+];
+const pile = ["Rules", "Hooks", "Skills", "L1", "/goal", "L3", "/loop", "L5"];
+const dropped = [...LAYERS.map((l) => l.id), "Rules", "Hooks", "Skills", "/plan", "/goal", "/loop", "/batch", "Comet", "gstack", "ECC", "Spec", "TDD"];
+---
+<Layout title="prompt：能直接复制的 AI 编码提示词" description={`${TOTAL} 条中文提示词、规则和配置，改掉高亮的部分就能用。适用于 Claude Code、Codex 和 Cursor。`}>
+  <section class="hero" data-req="R-001">
+    <div class="copy">
+      <h1><span>好提示词，</span> <span>拿来就用。</span></h1>
+      <p><strong>{TOTAL} 条</strong>提示词、规则和配置。改掉高亮的部分，复制到 Claude Code、Codex 或 Cursor。</p>
+      <div class="actions">
+        <a class="btn main" href="/official">从官方提示词开始</a>
+        <a class="btn" href="/thinking">思考提示词</a>
+        <a class="btn" href="#all">全部板块</a>
+      </div>
+    </div>
+    <ul class="stage">
+      {ideas.map((lines, i) => <li class={`idea i${i}`}>{i === 0 && <div class="bar" aria-hidden="true"><i /><i /><i /></div>}<p>{lines.map((l) => <><span>{l}</span>{" "}</>)}</p></li>)}
+      {agents.map((a, i) => <li class={`tile a${i}`} aria-hidden="true"><img src={`/${a}.svg`} alt="" draggable="false" /></li>)}
+    </ul>
+  </section>
+
+  <section class="wrap flow" id="flow">
+    <h2 class="huge"><span>五层，</span> <span>一层层来。</span></h2>
+    <ol class="map">
+      {LAYERS.map((l, i) => (
+        <li style={`--row: ${i * 2 + 1}`}>
+          <h3 class="hub" data-node><a class="tile" href={`/layers?t=${l.id}`} data-name={l.id} aria-label={`${l.id} ${l.zh}`}>{l.id}</a></h3>
+          <div class="about"><strong>{l.zh}</strong><p>{l.desc}</p></div>
+          <div class="uses">
+            {FLOW[l.id]!.map((slug) => <a class="tile" href={`/${slug}`} data-name={slug} data-by={l.id}>{page(slug).nav.replace(/^(精选|确定性|高频) ?/, "").replace(" 精选", "")}</a>)}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap why">
+    <h2><span>三步，</span> <span>用起来。</span></h2>
+    <ul>{uses.map(([title, body]) => <li><h3>{title}</h3><p>{body}</p></li>)}</ul>
+  </section>
+
+  <section class="wrap skills" id="all">
+    <h2 class="huge">{PAGES.length} 个板块。</h2>
+    {SHELVES.map((s) => (
+      <div class="group">
+        <h3>{s.title}</h3>
+        <ul>{s.pages.map((p) => <li><a href={`/${p.slug}`}>{p.nav}</a><p>{p.summary}</p><p class="say">{count(p)} 条</p></li>)}</ul>
+      </div>
+    ))}
+  </section>
+
+  <section class="wrap cta">
+    <h2 class="huge"><span>挑一条，</span> <span>现在试。</span></h2>
+    <div class="actions"><a class="btn main" href="/official?t=start">新手先试这 5 条</a><a class="btn" href="/layers">看五层工程</a></div>
+    <div class="pile" aria-hidden="true" data-names={dropped.join(" ")}>{pile.map((n) => <span class="tile">{n}</span>)}</div>
+  </section>
+</Layout>
+<script>
+  import { start } from "../lib/motion.js";
+  start();
+</script>
