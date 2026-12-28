@@ -30,7 +30,7 @@ p strong { color: var(--fg); font-weight: 600; }
 .brand { line-height: 44px; font-size: 18px; font-weight: 500; letter-spacing: -.03em; color: var(--muted); }
 .brand b { color: var(--fg); font-weight: 800; }
 .nav nav { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 14px; }
-.nav nav > a, summary { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 12px; cursor: pointer; transition: color .18s; }
+.nav nav > a, summary { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 12px; cursor: pointer; white-space: nowrap; transition: color .18s; }
 .nav :is(a, summary):hover { color: var(--fg); }
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
@@ -128,9 +128,11 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .big, .lists { grid-template-columns: minmax(0, 1fr); }
   .big b { margin-bottom: 20px; }
 }
+@media (max-width: 720px) { .mate { display: none !important; } }
 @media (max-width: 640px) {
   .wide { display: none !important; }
   .nav nav { gap: 0; }
+  .nav nav > a, summary { padding: 0 9px; }
   .step { grid-template-columns: 1fr; gap: 10px; }
   .layers p { margin-left: 0; }
   .try .head { padding-left: 16px; }

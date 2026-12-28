@@ -2,7 +2,7 @@
 import "@fontsource-variable/inter";
 import "../styles/site.css";
 import Star from "./Star.astro";
-import { count, REPO, SHELVES } from "../lib/pages";
+import { BLOG, count, REPO, SHELVES } from "../lib/pages";
 
 interface Props { title: string; description: string; missing?: boolean }
 const { title, description, missing = false } = Astro.props;
@@ -38,6 +38,9 @@ const current = (p: string) => (here === p ? "page" : undefined);
         <a class="brand" href="/"><b>p</b>rompt</a>
         <nav aria-label="主导航">
           {SHELVES[0]!.pages.map((p) => <a class="wide" href={`/${p.slug}`} aria-current={current(`/${p.slug}`)}>{p.nav}</a>)}
+          <a class="wide mate" href="https://mstack.xiaoming728.com/zh-cn">mstack</a>
+          <a class="wide" href={BLOG}>博客</a>
+          <a href={REPO} aria-label="GitHub：去点 star"><Star />GitHub</a>
           <details class="lang">
             <summary>全部板块</summary>
             <div class="menu">
@@ -49,15 +52,13 @@ const current = (p: string) => (here === p ? "page" : undefined);
               ))}
             </div>
           </details>
-          <a class="wide" href="https://mstack.xiaoming728.com/zh-cn">mstack</a>
-          <a href={REPO} aria-label="在 GitHub 点 star"><Star />Star</a>
         </nav>
       </div>
     </header>
 
     <main id="main"><slot /></main>
 
-    <footer><div class="wrap"><span>prompt · xiaoming728 制作</span><nav aria-label="页脚"><a href="https://xiaoming728.com">博客</a><a href="https://mstack.xiaoming728.com/zh-cn">mstack</a><a href={REPO}>GitHub</a></nav></div></footer>
+    <footer><div class="wrap"><span>prompt · xiaoming728 制作</span><nav aria-label="页脚"><a href={BLOG}>博客</a><a href={REPO}>GitHub</a><a href="https://mstack.xiaoming728.com/zh-cn">mstack</a></nav></div></footer>
 
     <script>
       const menu = document.querySelector<HTMLDetailsElement>(".lang")!;
