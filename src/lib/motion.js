@@ -185,7 +185,7 @@ async function dropSkills(pile) {
   pile.replaceChildren();
   pile.classList.add("live");
   let width = pile.clientWidth;
-  const height = pile.clientHeight;
+  let height = pile.clientHeight;
   const place = () => {
     Body.setPosition(floor, { x: 0, y: height + 100 });
     Body.setPosition(walls[0], { x: -100, y: 0 });
@@ -234,7 +234,16 @@ async function dropSkills(pile) {
   const wake = () => { if (visible) frame ||= requestAnimationFrame(tick); };
   const stir = () => { for (const t of tiles) t.body.isSleeping = false; wake(); };
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }).observe(pile);
-  new ResizeObserver(() => { if (pile.clientWidth === width) return; width = pile.clientWidth; place(); for (const t of tiles) if (t.body.position.x > width - t.size / 2) Body.setPosition(t.body, { x: width - t.size, y: t.body.position.y }); stir(); }).observe(pile);
+  // 换屏宽后地面跟着移动，方块按同样的距离平移，不会悬空或掉到外面。
+  new ResizeObserver(() => {
+    const drop = pile.clientHeight - height;
+    if (pile.clientWidth === width && !drop) return;
+    width = pile.clientWidth;
+    height += drop;
+    place();
+    for (const t of tiles) Body.setPosition(t.body, { x: Math.min(t.body.position.x, width - t.size), y: t.body.position.y + drop });
+    stir();
+  }).observe(pile);
 
   const point = (e) => { const r = pile.getBoundingClientRect(); return { x: Math.max(0, Math.min(width, e.clientX - r.left)), y: Math.min(height - 10, e.clientY - r.top) }; };
   for (const t of tiles) {

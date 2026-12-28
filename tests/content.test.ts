@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { inline } from "../src/lib/inline";
 import { assertUnique, parseOfficial } from "../src/lib/official";
 import { FLOW, LAYERS, PAGES, count } from "../src/lib/pages";
 import { plain } from "../src/lib/template";
@@ -12,6 +13,9 @@ describe("R-006 官方提示词校验", () => {
   it("枚举不对时报错", () => expect(() => parseOfficial(md("needs: nope"))).toThrow(/needs/));
   it("startN 越界时报错", () => expect(() => parseOfficial(md("startN: 9"))).toThrow(/startN/));
   it("占位符没有默认值时报错", () => expect(() => parseOfficial(md("", "slots"))).toThrow(/path/));
+  it("枚举写成列表时报错", () => expect(() => parseOfficial(md("", "cat").replace("id: a", "id: a\ncat: [Onboard]"))).toThrow(/cat/));
+  it("默认值为空时报错", () => expect(() => parseOfficial(md("slots: { path: null }", "slots"))).toThrow(/path/));
+  it("带连字符的占位符没有默认值时报错", () => expect(() => parseOfficial(md().replace("{path}", "{repo-path}"))).toThrow(/repo-path/));
   it("编号重复时报错", () => expect(() => assertUnique(["a", "b", "a"])).toThrow(/a/));
 });
 
@@ -35,6 +39,7 @@ describe("R-002 原有内容一条不少", () => {
   it("同一页里编号不重复，否则本机保存的改动会互相覆盖", () => {
     for (const p of PAGES) assertUnique(p.groups.flatMap((g) => g.entries.map((e) => e.id)));
   });
+  it("每个板块都有筛选项", () => { for (const p of PAGES) expect(p.filters[0]!.options.length, p.slug).toBeGreaterThan(0); });
   it("每个筛选项都筛得出内容", () => {
     for (const p of PAGES) for (const f of p.filters) for (const o of f.options) {
       expect(p.groups.some((g) => g.entries.some((e) => e.tags.includes(o.value))), `${p.slug} ${o.value}`).toBe(true);
@@ -44,6 +49,10 @@ describe("R-002 原有内容一条不少", () => {
     expect(Object.keys(FLOW)).toEqual(LAYERS.map((l) => l.id));
     for (const slug of Object.values(FLOW).flat()) expect(page(slug), slug).toBeDefined();
   });
+});
+
+it("说明里的官方文档链接能点，其余文字照常转义", () => {
+  expect(inline("用 [MCP](/en/mcp) 和 `a<b>`")).toBe('用 <a href="https://code.claude.com/docs/en/mcp">MCP</a> 和 <code>a&lt;b&gt;</code>');
 });
 
 describe("R-004 思考提示词", () => {

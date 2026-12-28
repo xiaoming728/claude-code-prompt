@@ -1,9 +1,11 @@
 export interface Slot { name: string; value: string }
 export type Part = string | Slot;
 
+export const BRACES = /\{([^{}\s]+)\}/g;
+
 /** {name} 形式：只有给了默认值的才算可填项，其余花括号（比如 JSON）原样保留。 */
 export function braces(text: string, slots: Record<string, string> = {}): Part[] {
-  return split(text, /\{([^{}\s]+)\}/g, (name) => (name in slots ? { name, value: slots[name]! } : null));
+  return split(text, BRACES, (name) => (Object.hasOwn(slots, name) ? { name, value: slots[name]! } : null));
 }
 
 /** [说明] 形式：说明本身就是默认值。 */

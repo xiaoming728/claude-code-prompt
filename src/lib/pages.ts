@@ -19,7 +19,7 @@ import { braces, brackets, type Part } from "./template";
 export interface Link { text: string; href: string }
 export interface Entry {
   id: string; title: string; code: Part[]; tags: string[];
-  before?: string; note?: string; next?: string; badges?: string[]; link?: Link; quote?: string;
+  before?: string; note?: string; next?: string; badges?: string[]; start?: number; link?: Link; quote?: string;
 }
 export interface Group { title: string; desc?: string; entries: Entry[] }
 export interface Filter { label: string; options: { value: string; text: string }[] }
@@ -47,11 +47,11 @@ function official(): Page {
   return {
     slug: "official", nav: "官方提示词", heading: ["官方提示词，", "中文版。"],
     summary: "Claude Code 官方 Prompt Library 的中文译文，从读懂仓库到处理线上故障。",
-    intro: "整理自 Claude Code 官方 Prompt Library。改掉高亮的部分，复制就能用。",
+    intro: "整理自 Claude Code 官方 Prompt Library。点高亮的部分可以直接改，改完再复制。",
     link: { text: "查看官方原文", href: "https://code.claude.com/docs/en/prompt-library" },
     filters: [
       { label: "环节", options: [{ value: "start", text: "新手先试" }, ...options(CATS, usedCats)] },
-      { label: "全部用途", options: usedRoles.map((r) => ({ value: `role-${r}`, text: ROLES[r as keyof typeof ROLES] })) },
+      { label: "全部角色", options: usedRoles.map((r) => ({ value: `role-${r}`, text: ROLES[r as keyof typeof ROLES] })) },
     ],
     groups: pairs.map((pair) => {
       const [sdlc, cat] = pair.split(" ") as [keyof typeof PHASES, keyof typeof CATS];
@@ -60,7 +60,7 @@ function official(): Page {
         entries: list.filter((p) => p.sdlc === sdlc && p.cat === cat).map((p) => ({
           id: p.id, title: p.title, code: braces(p.prompt.trim(), p.slots), note: p.teaches,
           tags: [p.cat, ...(p.startN ? ["start"] : []), ...(p.roles ?? []).map((r) => `role-${r}`)],
-          badges: p.startN ? [`新手先试 ${p.startN}`] : [],
+          ...(p.startN && { badges: [`新手先试 ${p.startN}`], start: p.startN }),
           link: { text: SOURCES[p.src].name, href: SOURCES[p.src].url },
           ...(p.next && { next: p.next }),
           ...((p.paste || p.needs) && { before: [p.paste && `${PASTES[p.paste]}。`, p.needs && `需要：${NEEDS[p.needs]}。`].filter(Boolean).join(" ") }),
@@ -75,7 +75,7 @@ function layers(): Page {
   return {
     slug: "layers", nav: "五层工程", heading: ["五层工程，", "一百条。"],
     summary: "从单条指令到多代理编排，每层 20 条，附 X 原帖和 GitHub 仓库出处。",
-    intro: "Prompt、Context、Harness、Loop、Graph 五层，每层 20 条。每条都附原文摘录和出处。",
+    intro: "按 Prompt、Context、Harness、Loop、Graph 分五层，每层 20 条，附原文摘录和出处。点高亮的部分可以直接改，改完再复制。",
     filters: [
       { label: "层级", options: LAYERS.map((l) => ({ value: l.id, text: `${l.id} ${l.zh}` })) },
       { label: "全部环节", options: stages.map((s) => ({ value: s, text: s })) },
@@ -85,7 +85,7 @@ function layers(): Page {
       title: `${l.id} ${l.zh}`, desc: l.desc,
       entries: handbook.items.filter((i) => i.layer === l.id).map((i) => ({
         id: `p${i.index}`, title: i.title, code: brackets(i.prompt), note: i.why, tags: [i.layer, i.stage, i.source],
-        badges: [i.stage, i.srcBadge], quote: i.original, link: { text: i.srcMeta, href: i.srcUrl },
+        badges: [`#${i.index}`, i.stage, i.srcBadge], quote: i.original, link: { text: i.srcMeta, href: i.srcUrl },
       })),
     })),
   };
@@ -96,27 +96,29 @@ function thinking(): Page {
   return {
     slug: "thinking", nav: "思考提示词", heading: ["想清楚，", "再动手。"],
     summary: "学习、思辨、认识自己和编码，不写代码时也用得上。",
-    intro: "这一页由本站自己编写，选题受 AIHOT「Prompt 合集」启发，没有转载它的原文。想看卡兹克写的原版，请到 AIHOT 阅读。",
+    intro: "点高亮的部分可以直接改，改完再复制。这一页由本站自己编写，选题参考 AIHOT「Prompt 合集」，没有转载原文。",
     link: { text: "去 AIHOT 看原版合集", href: data.source },
     filters: [{ label: "主题", options: data.groups.map((g) => ({ value: g.title, text: g.title })) }],
     groups: data.groups.map((g) => ({
       title: g.title, desc: g.desc,
       entries: g.items.map((i) => ({
         id: i.id, title: i.title, code: braces(i.prompt.trim(), i.slots), note: i.note, tags: [g.title],
-        ...(i.ref && { link: { text: "AIHOT 的同主题提示词", href: i.ref } }),
+        ...(i.ref && { link: { text: "去 AIHOT 看同主题原版", href: i.ref } }),
       })),
     })),
   };
 }
 
 function section(c: SectionContent, heading: string[], summary: string): Page {
-  const entry = (kind: string) => (cmd: SectionCommand): Entry => ({ id: `${kind}-${cmd.name}`, title: cmd.name, before: cmd.description, code: braces(cmd.example ?? "", cmd.slots), tags: [] });
+  const kinds = (["install", "skills", "usage"] as const).filter((k) => c[k].length);
+  const entry = (kind: string) => (cmd: SectionCommand): Entry => ({ id: `${kind}-${cmd.name}`, title: cmd.name, before: cmd.description, code: braces(cmd.example ?? "", cmd.slots), tags: [kind] });
   const labels = { install: "安装", skills: "Skill 命令", usage: "使用", ...c.groupLabels };
   return {
-    slug: c.id, nav: c.label, heading, summary, intro: c.intro, filters: [],
+    slug: c.id, nav: c.label, heading, summary, intro: c.intro,
+    filters: [{ label: "分类", options: kinds.map((k) => ({ value: k, text: labels[k] })) }],
     ...(c.principle && { principle: c.principle }),
     link: { text: c.repoUrl.replace("https://", ""), href: c.repoUrl },
-    groups: (["install", "skills", "usage"] as const).filter((k) => c[k].length).map((k) => ({ title: labels[k], entries: c[k].map(entry(k)) })),
+    groups: kinds.map((k) => ({ title: labels[k], entries: c[k].map(entry(k)) })),
   };
 }
 
@@ -128,7 +130,7 @@ export const SHELVES: { title: string; pages: Page[] }[] = [
       section(planModeContent, ["先规划，", "再放手。"], "Plan Mode、/goal、/loop 和 /batch 各自该在什么时候用。"),
       section(rulesContent, ["少写几条，", "条条管用。"], "可以直接放进 CLAUDE.md 或 AGENTS.md 的规则。"),
       section(hooksContent, ["让脚本", "守红线。"], "在工具调用前后运行的脚本，拦住危险命令和低级失误。"),
-      section(skillsTopContent, ["用熟十个，", "就够了。"], "从真实研发记录里挑出的十个高频 Skill。"),
+      section(skillsTopContent, ["用熟十个，", "就够了。"], "十个高频工程 Skill，另附安装和定期清理的方法。"),
     ],
   },
   {

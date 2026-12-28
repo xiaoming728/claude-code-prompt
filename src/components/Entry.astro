@@ -6,7 +6,7 @@ interface Props { entry: Entry; page: string }
 const { entry: e, page } = Astro.props;
 const parts = JSON.stringify(e.code);
 ---
-<li class="entry" id={e.id.includes(" ") || e.id.includes("/") ? undefined : e.id} data-key={`${page}:${e.id}`} data-tags={JSON.stringify(e.tags)} data-parts={parts}>
+<li class="entry" id={e.id.includes(" ") || e.id.includes("/") ? undefined : e.id} data-key={`${page}:${e.id}`} data-tags={JSON.stringify(e.tags)} data-start={e.start} data-parts={parts}>
   <div class="head">
     <h3>{e.title}</h3>
     {e.code.length > 0 && (

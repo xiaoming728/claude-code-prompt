@@ -19,7 +19,7 @@
 
 ## 开发
 
-需要 Node.js 22.12 或更高版本。
+需要 Node.js 22.23.4 或更高版本。`.node-version` 写明 CI 和 Cloudflare 构建用的版本。
 
 ```bash
 npm install

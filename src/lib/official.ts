@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
+import { BRACES } from "./template";
 
 export const PHASES = { discover: "发现", design: "设计", build: "构建", ship: "发布", operate: "运维" };
 export const CATS = {
@@ -43,9 +44,12 @@ export function parseOfficial(md: string): Official {
   const head = md.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1];
   if (!head) throw new Error("缺少 frontmatter");
   const p = parse(head) as Official;
-  for (const key of ["id", "sdlc", "cat", "prompt", "src", "title", "teaches"] as const) if (!p[key]) throw new Error(`${p.id ?? "?"}: 缺少字段 ${key}`);
-  const known = (field: string, value: string | undefined, table: object) => {
-    if (value !== undefined && !Object.hasOwn(table, value)) throw new Error(`${p.id}: ${field} 的值 ${value} 不在允许范围内`);
+  for (const key of ["id", "sdlc", "cat", "prompt", "src", "title", "teaches"] as const) {
+    if (!p[key]) throw new Error(`${p.id ?? "?"}: 缺少字段 ${key}`);
+    if (typeof p[key] !== "string") throw new Error(`${p.id}: ${key} 必须是文字`);
+  }
+  const known = (field: string, value: unknown, table: object) => {
+    if (value !== undefined && !(typeof value === "string" && Object.hasOwn(table, value))) throw new Error(`${p.id}: ${field} 的值 ${value} 不在允许范围内`);
   };
   known("sdlc", p.sdlc, PHASES);
   known("cat", p.cat, CATS);
@@ -54,7 +58,7 @@ export function parseOfficial(md: string): Official {
   known("paste", p.paste, PASTES);
   for (const r of p.roles ?? []) known("roles", r, ROLES);
   if (p.startN !== undefined && !(Number.isInteger(p.startN) && p.startN >= 1 && p.startN <= 5)) throw new Error(`${p.id}: startN 必须是 1 到 5 的整数`);
-  for (const [, name] of p.prompt.matchAll(/\{(\w+)\}/g)) if (!(name! in (p.slots ?? {}))) throw new Error(`${p.id}: 占位符 {${name}} 没有默认值`);
+  for (const [, name] of p.prompt.matchAll(BRACES)) if (typeof (Object.hasOwn(p.slots ?? {}, name!) && p.slots![name!]) !== "string") throw new Error(`${p.id}: 占位符 {${name}} 没有默认值`);
   return p;
 }
 
